@@ -31,6 +31,64 @@
     <string name="chat_file_too_large">Dung lượng tệp vượt quá 20MB. Vui lòng chọn tệp nhỏ hơn!</string>
     <string name="chat_link_cannot_open">Không thể mở liên kết này</string>
 
+    <!-- Direct chat advanced features -->
+    <string name="chat_online">Đang hoạt động</string>
+    <string name="chat_offline">Ngoại tuyến</string>
+    <string name="chat_last_seen_just_now">Hoạt động vừa xong</string>
+    <string name="chat_last_seen_minutes">Hoạt động %1$d phút trước</string>
+    <string name="chat_last_seen_hours">Hoạt động %1$d giờ trước</string>
+    <string name="chat_last_seen_date">Hoạt động lúc %1$s</string>
+
+    <string name="chat_send_link">Gửi liên kết</string>
+    <string name="chat_link_dialog_title">Gửi liên kết</string>
+    <string name="chat_link_url_hint">Dán đường dẫn (VD: https://...)</string>
+    <string name="chat_link_title_hint">Tiêu đề / ghi chú (không bắt buộc)</string>
+    <string name="chat_link_invalid">Liên kết không hợp lệ. Vui lòng kiểm tra lại!</string>
+    <string name="chat_link_preview_label">Liên kết</string>
+
+    <string name="chat_search_open">Tìm kiếm tin nhắn</string>
+    <string name="chat_search_hint">Tìm kiếm trong đoạn chat…</string>
+    <string name="chat_search_conversations_hint">Tìm kiếm cuộc trò chuyện…</string>
+    <string name="chat_search_no_matches">Không tìm thấy tin nhắn nào khớp</string>
+    <string name="chat_search_prev">Kết quả trước</string>
+    <string name="chat_search_next">Kết quả tiếp theo</string>
+    <string name="chat_close">Đóng</string>
+
+    <string name="chat_pinned_label">Tin nhắn đã ghim</string>
+    <string name="chat_unpin">Bỏ ghim</string>
+    <string name="chat_pin">Ghim tin nhắn</string>
+    <string name="chat_pinned_toast">Đã ghim tin nhắn</string>
+    <string name="chat_unpinned_toast">Đã bỏ ghim tin nhắn</string>
+
+    <string name="chat_manage_title">Quản lý tin nhắn</string>
+    <string name="chat_manage_info">Quản lý đoạn chat</string>
+    <string name="chat_copy">Sao chép</string>
+    <string name="chat_copied">Đã sao chép</string>
+    <string name="chat_open_link">Mở liên kết</string>
+    <string name="chat_edit">Chỉnh sửa tin nhắn</string>
+    <string name="chat_edit_hint">Nhập nội dung mới…</string>
+    <string name="chat_edited_tag">(đã chỉnh sửa)</string>
+    <string name="chat_recall">Thu hồi với mọi người</string>
+    <string name="chat_recall_confirm">Thu hồi tin nhắn này? Nội dung sẽ bị ẩn với cả hai người.</string>
+    <string name="chat_recalled_text">Tin nhắn đã bị thu hồi</string>
+    <string name="chat_delete_for_me">Xóa ở phía tôi</string>
+    <string name="chat_delete_for_me_confirm">Xóa tin nhắn này khỏi lịch sử trò chuyện của bạn?</string>
+    <string name="chat_select_multiple">Chọn nhiều tin nhắn</string>
+    <string name="chat_selected_count">Đã chọn %1$d</string>
+    <string name="chat_delete_selected_confirm">Xóa %1$d tin nhắn đã chọn ở phía bạn?</string>
+    <string name="chat_clear_history">Xóa lịch sử trò chuyện</string>
+    <string name="chat_clear_history_confirm">Toàn bộ tin nhắn trong cuộc trò chuyện này sẽ bị xóa khỏi phía bạn. Bạn có chắc chắn không?</string>
+    <string name="chat_delete_conversation_confirm">Xóa cuộc trò chuyện với %1$s khỏi danh sách của bạn?</string>
+    <string name="chat_deleted_count">Đã xóa %1$d tin nhắn</string>
+    <string name="chat_view_profile">Xem trang cá nhân</string>
+    <string name="chat_filter_all">Tất cả</string>
+    <string name="chat_filter_images">Ảnh</string>
+    <string name="chat_filter_documents">Tài liệu</string>
+    <string name="chat_filter_links">Liên kết</string>
+    <string name="chat_manage_empty">Không có mục nào phù hợp</string>
+    <string name="chat_delete_action">Xóa</string>
+    <string name="chat_save_action">Lưu</string>
+
     <string name="group_edit_info">Sửa tên và mô tả</string>
     <string name="group_add_member">Thêm thành viên</string>
     <string name="group_no_subject">Không gắn môn học</string>

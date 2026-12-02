@@ -64,6 +64,7 @@ abstract class ConversationChatViewModel(
         data class Text(val content: String) : PendingPayload()
         data class Image(val fileName: String, val bytes: ByteArray) : PendingPayload()
         data class Document(val fileName: String, val bytes: ByteArray, val fileSizeText: String, val mimeType: String?) : PendingPayload()
+        data class Link(val url: String, val title: String?) : PendingPayload()
     }
 
     private val pendingPayloads = mutableMapOf<String, PendingPayload>()
@@ -127,7 +128,8 @@ abstract class ConversationChatViewModel(
         return existing.id?.startsWith(TEMP_PREFIX) == true &&
             existing.senderId == incoming.senderId &&
             existing.type == incoming.type &&
-            existing.content == incoming.content
+            existing.content == incoming.content &&
+            (existing.type != "link" || existing.fileUrl == incoming.fileUrl)
     }
 
     fun sendText(content: String) {
@@ -136,6 +138,15 @@ abstract class ConversationChatViewModel(
         val convId = requireConversation() ?: return
         val tempId = enqueueTemp(convId, "text", trimmed, PendingPayload.Text(trimmed))
         executeSendText(convId, tempId, trimmed)
+    }
+
+    fun sendLink(url: String, title: String? = null) {
+        val trimmedUrl = url.trim()
+        val trimmedTitle = title?.trim()?.takeIf { it.isNotBlank() }
+        if (trimmedUrl.isBlank()) return
+        val convId = requireConversation() ?: return
+        val tempId = enqueueTemp(convId, "link", trimmedTitle, PendingPayload.Link(trimmedUrl, trimmedTitle), fileUrl = trimmedUrl)
+        executeSendLink(convId, tempId, trimmedUrl, trimmedTitle)
     }
 
     fun sendImage(fileName: String, bytes: ByteArray) {
@@ -160,7 +171,13 @@ abstract class ConversationChatViewModel(
         return convId
     }
 
-    private fun enqueueTemp(convId: String, type: String, content: String?, payload: PendingPayload): String {
+    private fun enqueueTemp(
+        convId: String,
+        type: String,
+        content: String?,
+        payload: PendingPayload,
+        fileUrl: String? = null
+    ): String {
         val tempId = "$TEMP_PREFIX${UUID.randomUUID()}"
         pendingPayloads[tempId] = payload
         val tempMsg = ChatMessage(
@@ -169,6 +186,7 @@ abstract class ConversationChatViewModel(
             senderId = mutableState.value.currentUserId ?: "",
             type = type,
             content = content,
+            fileUrl = fileUrl,
             status = "sending",
             createdAt = currentUtcIsoString()
         )
@@ -178,6 +196,9 @@ abstract class ConversationChatViewModel(
 
     private fun executeSendText(convId: String, tempId: String, content: String) =
         dispatch(tempId) { repository.sendTextMessage(convId, content) }
+
+    private fun executeSendLink(convId: String, tempId: String, url: String, title: String?) =
+        dispatch(tempId) { repository.sendLinkMessage(convId, url, title) }
 
     private fun executeSendImage(convId: String, tempId: String, fileName: String, bytes: ByteArray) =
         dispatch(tempId) { repository.sendImageMessage(convId, fileName, bytes) }
@@ -231,12 +252,14 @@ abstract class ConversationChatViewModel(
             is PendingPayload.Document -> executeSendDocument(
                 convId, tempId, payload.fileName, payload.bytes, "${payload.fileName}|${payload.fileSizeText}", payload.mimeType
             )
+            is PendingPayload.Link -> executeSendLink(convId, tempId, payload.url, payload.title)
             null -> {
                 val content = failedMessage.content
-                if (failedMessage.type == "text" && !content.isNullOrBlank()) {
-                    executeSendText(convId, tempId, content)
-                } else {
-                    mutableState.update { it.copy(errorMessage = "Không thể gửi lại tệp này. Vui lòng chọn lại tệp!") }
+                val fileUrl = failedMessage.fileUrl
+                when {
+                    failedMessage.type == "text" && !content.isNullOrBlank() -> executeSendText(convId, tempId, content)
+                    failedMessage.type == "link" && !fileUrl.isNullOrBlank() -> executeSendLink(convId, tempId, fileUrl, content)
+                    else -> mutableState.update { it.copy(errorMessage = "Không thể gửi lại tệp này. Vui lòng chọn lại tệp!") }
                 }
             }
         }
@@ -291,7 +314,7 @@ abstract class ConversationChatViewModel(
     }
 
     /** Direct chat infers "read" from a later reply; group chat shows no read receipts. */
-    private fun computeEffectiveMessages(messages: List<ChatMessage>, currentUserId: String?): List<ChatMessage> {
+    protected fun computeEffectiveMessages(messages: List<ChatMessage>, currentUserId: String?): List<ChatMessage> {
         if (!showsReadReceipts || currentUserId.isNullOrBlank() || messages.isEmpty()) return messages
 
         val lastReceivedTime = messages
