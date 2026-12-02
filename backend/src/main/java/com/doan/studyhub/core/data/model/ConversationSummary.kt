@@ -30,5 +30,14 @@ data class ConversationSummary(
 
     /** Non-null for the conversation of a study group. */
     @SerialName("study_group_id")
-    val studyGroupId: String? = null
+    val studyGroupId: String? = null,
+
+    @SerialName("peer_user_id")
+    val peerUserId: String? = null,
+
+    @SerialName("peer_is_online")
+    val peerIsOnline: Boolean = false,
+
+    @SerialName("peer_last_seen_at")
+    val peerLastSeenAt: String? = null
 )

@@ -8,9 +8,11 @@ import com.doan.studyhub.common.SafeApiCall
 import com.doan.studyhub.core.data.SupabaseClient
 import com.doan.studyhub.core.data.model.ChatMessage
 import com.doan.studyhub.core.data.model.ConversationSummary
+import com.doan.studyhub.core.data.model.DirectChatDetails
 import com.doan.studyhub.core.data.model.DirectChatRecipient
 import com.doan.studyhub.core.data.model.GroupConversation
 import com.doan.studyhub.core.data.model.MessageSender
+import com.doan.studyhub.core.data.model.PeerPresence
 import com.doan.studyhub.core.data.remote.ChatRemoteDataSource
 import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.Dispatchers
@@ -110,8 +112,91 @@ open class ChatRepository(
         }
     }
 
+    open suspend fun sendLinkMessage(
+        conversationId: String,
+        url: String,
+        title: String?
+    ): ApiResponse<ChatMessage> = withContext(Dispatchers.IO) {
+        api.execute(Operation.CHAT_SEND) {
+            getCurrentUserId() ?: throw DomainException(ErrorType.UNAUTHENTICATED)
+            remoteDataSource.sendMessage(
+                conversationId = conversationId,
+                content = title?.trim()?.takeIf { it.isNotBlank() },
+                type = "link",
+                fileUrl = url.trim()
+            )
+        }
+    }
+
+    open suspend fun getDirectChatDetails(conversationId: String): ApiResponse<DirectChatDetails> = withContext(Dispatchers.IO) {
+        api.execute(Operation.CHAT_MESSAGES) {
+            remoteDataSource.getDirectChatDetails(conversationId)
+        }
+    }
+
+    open suspend fun editMessage(messageId: String, content: String): ApiResponse<ChatMessage> = withContext(Dispatchers.IO) {
+        api.execute(Operation.CHAT_MANAGE) {
+            getCurrentUserId() ?: throw DomainException(ErrorType.UNAUTHENTICATED)
+            remoteDataSource.editMessage(messageId, content.trim())
+        }
+    }
+
+    open suspend fun recallMessage(messageId: String): ApiResponse<ChatMessage> = withContext(Dispatchers.IO) {
+        api.execute(Operation.CHAT_MANAGE) {
+            getCurrentUserId() ?: throw DomainException(ErrorType.UNAUTHENTICATED)
+            remoteDataSource.recallMessage(messageId)
+        }
+    }
+
+    open suspend fun deleteMessagesForMe(messageIds: List<String>): ApiResponse<Int> = withContext(Dispatchers.IO) {
+        api.execute(Operation.CHAT_MANAGE) {
+            getCurrentUserId() ?: throw DomainException(ErrorType.UNAUTHENTICATED)
+            if (messageIds.isEmpty()) return@execute 0
+            remoteDataSource.deleteMessagesForMe(messageIds)
+        }
+    }
+
+    open suspend fun clearDirectHistory(
+        conversationId: String,
+        hideConversation: Boolean = false
+    ): ApiResponse<Int> = withContext(Dispatchers.IO) {
+        api.execute(Operation.CHAT_MANAGE) {
+            getCurrentUserId() ?: throw DomainException(ErrorType.UNAUTHENTICATED)
+            remoteDataSource.clearDirectHistory(conversationId, hideConversation)
+        }
+    }
+
+    open suspend fun pinDirectMessage(conversationId: String, messageId: String?): ApiResponse<ChatMessage?> = withContext(Dispatchers.IO) {
+        api.execute(Operation.CHAT_MANAGE) {
+            getCurrentUserId() ?: throw DomainException(ErrorType.UNAUTHENTICATED)
+            remoteDataSource.pinDirectMessage(conversationId, messageId)
+        }
+    }
+
+    open suspend fun searchMessages(conversationId: String, query: String): ApiResponse<List<ChatMessage>> = withContext(Dispatchers.IO) {
+        api.execute(Operation.CHAT_MESSAGES) {
+            remoteDataSource.searchMessages(conversationId, query.trim())
+        }
+    }
+
+    open suspend fun updateMyPresence(isOnline: Boolean): ApiResponse<Unit> = withContext(Dispatchers.IO) {
+        api.execute(Operation.CHAT_PRESENCE) {
+            if (getCurrentUserId() != null) {
+                remoteDataSource.updateMyPresence(isOnline)
+            }
+        }
+    }
+
     open fun observeMessages(conversationId: String): Flow<ChatMessage> {
         return remoteDataSource.observeMessages(conversationId)
+    }
+
+    open fun observePeerPresence(peerUserId: String): Flow<PeerPresence> {
+        return remoteDataSource.observePeerPresence(peerUserId)
+    }
+
+    open fun observeConversationChanges(conversationId: String): Flow<Unit> {
+        return remoteDataSource.observeConversationChanges(conversationId)
     }
 
     companion object {

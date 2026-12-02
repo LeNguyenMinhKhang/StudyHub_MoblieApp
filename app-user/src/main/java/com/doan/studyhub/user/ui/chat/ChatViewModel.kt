@@ -13,11 +13,13 @@ import kotlinx.coroutines.launch
 
 data class ChatUiState(
     val isLoading: Boolean = false,
+    val allConversations: List<ConversationSummary> = emptyList(),
     val conversations: List<ConversationSummary> = emptyList(),
+    val searchQuery: String = "",
     val errorMessage: String? = null
 )
 
-class ChatViewModel(
+class ChatViewModel @JvmOverloads constructor(
     private val repository: ChatRepository = ChatRepository()
 ) : ViewModel() {
 
@@ -35,10 +37,11 @@ class ChatViewModel(
             }
             when (val response = repository.getConversations()) {
                 is ApiResponse.Success -> {
-                    _uiState.update {
-                        it.copy(
+                    _uiState.update { current ->
+                        current.copy(
                             isLoading = false,
-                            conversations = response.data,
+                            allConversations = response.data,
+                            conversations = filterConversations(response.data, current.searchQuery),
                             errorMessage = null
                         )
                     }
@@ -55,8 +58,47 @@ class ChatViewModel(
         }
     }
 
+    fun setSearchQuery(query: String) {
+        _uiState.update { current ->
+            current.copy(
+                searchQuery = query,
+                conversations = filterConversations(current.allConversations, query)
+            )
+        }
+    }
+
+    fun deleteDirectConversation(conversationId: String) {
+        viewModelScope.launch {
+            when (val res = repository.clearDirectHistory(conversationId, hideConversation = true)) {
+                is ApiResponse.Success -> {
+                    _uiState.update { current ->
+                        val updatedAll = current.allConversations.filterNot { it.conversationId == conversationId }
+                        current.copy(
+                            allConversations = updatedAll,
+                            conversations = filterConversations(updatedAll, current.searchQuery)
+                        )
+                    }
+                }
+                is ApiResponse.Failure -> {
+                    _uiState.update { it.copy(errorMessage = res.error.message) }
+                }
+            }
+        }
+    }
+
     fun clearErrorMessage() {
         _uiState.update { it.copy(errorMessage = null) }
     }
-}
 
+    private fun filterConversations(
+        items: List<ConversationSummary>,
+        query: String
+    ): List<ConversationSummary> {
+        val trimmed = query.trim()
+        if (trimmed.isBlank()) return items
+        return items.filter { item ->
+            item.title.contains(trimmed, ignoreCase = true) ||
+                item.lastMessageContent?.contains(trimmed, ignoreCase = true) == true
+        }
+    }
+}

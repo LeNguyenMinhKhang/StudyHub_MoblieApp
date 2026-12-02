@@ -40,6 +40,16 @@
             app:layout_constraintTop_toTopOf="parent"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
 
+        <View
+            android:id="@+id/viewHeaderOnlineDot"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:background="@drawable/bg_online_dot"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@+id/ivHeaderAvatar"
+            app:layout_constraintEnd_toEndOf="@+id/ivHeaderAvatar"
+            tools:visibility="visible" />
+
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -104,6 +114,17 @@
                 tools:visibility="visible" />
 
             <ImageButton
+                android:id="@+id/btnSearchChat"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/chat_search_open"
+                android:src="@drawable/ic_search"
+                android:visibility="gone"
+                app:tint="@color/primary"
+                tools:visibility="visible" />
+
+            <ImageButton
                 android:id="@+id/btnInfo"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -115,6 +136,181 @@
                 tools:visibility="visible" />
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Multi-select action bar (covers toolbar when selecting multiple messages) -->
+    <LinearLayout
+        android:id="@+id/layoutMultiSelectBar"
+        android:layout_width="0dp"
+        android:layout_height="64dp"
+        android:background="@color/primary"
+        android:elevation="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnCancelSelection"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chat_close"
+            android:src="@drawable/ic_close"
+            app:tint="@color/on_primary" />
+
+        <TextView
+            android:id="@+id/tvSelectedCount"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:textColor="@color/on_primary"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            tools:text="Đã chọn 3" />
+
+        <ImageButton
+            android:id="@+id/btnDeleteSelected"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chat_delete_for_me"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/on_primary" />
+    </LinearLayout>
+
+    <!-- Inline search bar -->
+    <LinearLayout
+        android:id="@+id/layoutSearchBar"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:background="@color/surface_light"
+        android:elevation="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/chatToolbar">
+
+        <EditText
+            android:id="@+id/etSearchMessages"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chat_search_bar"
+            android:hint="@string/chat_search_hint"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingHorizontal="12dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvSearchCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="1/4" />
+
+        <ImageButton
+            android:id="@+id/btnSearchPrev"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chat_search_prev"
+            android:src="@drawable/ic_keyboard_arrow_up"
+            app:tint="@color/primary" />
+
+        <ImageButton
+            android:id="@+id/btnSearchNext"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chat_search_next"
+            android:src="@drawable/ic_keyboard_arrow_down"
+            app:tint="@color/primary" />
+
+        <ImageButton
+            android:id="@+id/btnCloseSearch"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chat_close"
+            android:src="@drawable/ic_close"
+            app:tint="@color/text_muted" />
+    </LinearLayout>
+
+    <!-- Pinned message banner -->
+    <LinearLayout
+        android:id="@+id/layoutPinnedMessage"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_pinned_banner"
+        android:gravity="center_vertical"
+        android:minHeight="44dp"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="4dp"
+        android:paddingVertical="6dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/layoutSearchBar">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_pin"
+            app:tint="@color/primary" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/chat_pinned_label"
+                android:textColor="@color/primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPinnedSnippet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                tools:text="Đề cương ôn tập môn Cấu trúc dữ liệu" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnUnpinMessage"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chat_unpin"
+            android:src="@drawable/ic_close"
+            app:tint="@color/text_secondary" />
+    </LinearLayout>
 
     <!-- Ongoing group call bar (hidden unless the group has an open call) -->
     <LinearLayout
@@ -130,7 +326,7 @@
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/chatToolbar"
+        app:layout_constraintTop_toBottomOf="@+id/layoutPinnedMessage"
         tools:visibility="visible">
 
         <ImageView
@@ -228,7 +424,7 @@
 
             <ImageButton
                 android:id="@+id/btnPickImage"
-                android:layout_width="48dp"
+                android:layout_width="44dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/chat_send_image"
@@ -237,12 +433,23 @@
 
             <ImageButton
                 android:id="@+id/btnPickDocument"
-                android:layout_width="48dp"
+                android:layout_width="44dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/chat_send_document"
                 android:src="@drawable/ic_attach_file"
                 app:tint="@color/primary" />
+
+            <ImageButton
+                android:id="@+id/btnPickLink"
+                android:layout_width="44dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/chat_send_link"
+                android:src="@drawable/ic_link"
+                android:visibility="gone"
+                app:tint="@color/primary"
+                tools:visibility="visible" />
         </LinearLayout>
 
         <EditText

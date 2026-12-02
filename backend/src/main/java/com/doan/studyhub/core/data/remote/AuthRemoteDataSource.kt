@@ -48,6 +48,15 @@ class AuthRemoteDataSource {
 
     // Đăng xuất.
     suspend fun signOut() {
+        try {
+            if (auth.currentUserOrNull() != null) {
+                postgrest.rpc("update_my_presence", buildJsonObject { put("p_is_online", false) })
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Presence update is best-effort and must never block sign-out.
+        }
         auth.signOut()
     }
 

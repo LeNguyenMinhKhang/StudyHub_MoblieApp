@@ -17,7 +17,8 @@ import java.util.Locale
 import java.util.TimeZone
 
 class ConversationAdapter(
-    private val onItemClick: (ConversationSummary) -> Unit
+    private val onItemClick: (ConversationSummary) -> Unit,
+    private val onItemLongClick: (ConversationSummary) -> Unit = {}
 ) : ListAdapter<ConversationSummary, ConversationAdapter.ViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -42,9 +43,12 @@ class ConversationAdapter(
             binding.tvDisplayName.text = item.title
 
             // Nội dung tin nhắn cuối
+            val isRecalled = item.lastMessageType == "recalled"
             binding.tvLastMessage.text = when (item.lastMessageType) {
+                "recalled" -> binding.root.context.getString(R.string.chat_recalled_text)
                 "image" -> "[Hình ảnh]"
                 "file", "document" -> "[Tài liệu đính kèm]"
+                "link" -> "🔗 ${item.lastMessageContent?.takeIf { it.isNotBlank() } ?: binding.root.context.getString(R.string.chat_link_preview_label)}"
                 else -> item.lastMessageContent ?: "Chưa có tin nhắn nào"
             }
 
@@ -64,12 +68,19 @@ class ConversationAdapter(
                     else item.unreadCount.toString()
             } else {
                 binding.tvDisplayName.setTypeface(null, android.graphics.Typeface.NORMAL)
-                binding.tvLastMessage.setTypeface(null, android.graphics.Typeface.NORMAL)
-                binding.tvLastMessage.setTextColor(binding.root.context.getColor(R.color.text_secondary))
+                binding.tvLastMessage.setTypeface(
+                    null,
+                    if (isRecalled) android.graphics.Typeface.ITALIC else android.graphics.Typeface.NORMAL
+                )
+                binding.tvLastMessage.setTextColor(
+                    binding.root.context.getColor(if (isRecalled) R.color.text_muted else R.color.text_secondary)
+                )
             }
 
             // Avatar cá nhân, hoặc chữ cái đầu của tên nhóm khi là hội thoại nhóm học tập
             val isGroup = item.studyGroupId != null
+            binding.viewOnlineDot.isVisible = !isGroup && item.peerIsOnline
+
             val fallback = if (isGroup) InitialsAvatarDrawable(item.title) else binding.root.context.getDrawable(R.drawable.ic_person)
             Glide.with(binding.root)
                 .load(item.avatarUrl)
@@ -80,6 +91,10 @@ class ConversationAdapter(
 
             binding.root.setOnClickListener {
                 onItemClick(item)
+            }
+            binding.root.setOnLongClickListener {
+                onItemLongClick(item)
+                true
             }
         }
 

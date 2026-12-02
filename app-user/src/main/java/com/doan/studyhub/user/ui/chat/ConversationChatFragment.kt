@@ -20,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.doan.studyhub.core.data.model.ChatMessage
 import com.doan.studyhub.core.data.model.MessageSender
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.FragmentConversationChatBinding
@@ -53,10 +54,17 @@ abstract class ConversationChatFragment : Fragment() {
     /** Extra per-state work for subclasses. */
     protected open fun onState(b: FragmentConversationChatBinding, state: ConversationUiState) = Unit
 
+    /** Subclasses can enable/handle link sending and message actions. */
+    protected open fun onPickLinkClick(b: FragmentConversationChatBinding) = Unit
+    protected open fun onMessageLongClick(message: ChatMessage) = Unit
+    protected open fun onMessageSelectToggle(message: ChatMessage) = Unit
+
     protected fun home() = parentFragment as? Home
 
-    private var adapter: MessageAdapter? = null
+    protected var messageAdapter: MessageAdapter? = null
+        private set
     private var actionsExpanded = false
+    private var lastTailKey: String? = null
 
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let { handleSelectedImage(it) }
@@ -91,13 +99,16 @@ abstract class ConversationChatFragment : Fragment() {
     }
 
     private fun setupList(b: FragmentConversationChatBinding) {
-        adapter = MessageAdapter(
+        messageAdapter = MessageAdapter(
             onImageClick = { openUrl(it) },
             onDocumentClick = { url, _ -> openUrl(url) },
-            onRetryClick = { chatViewModel.retrySendMessage(it) }
+            onLinkClick = { openUrl(it) },
+            onRetryClick = { chatViewModel.retrySendMessage(it) },
+            onMessageLongClick = { onMessageLongClick(it) },
+            onMessageSelectToggle = { onMessageSelectToggle(it) }
         )
         b.rvMessages.layoutManager = LinearLayoutManager(requireContext()).apply { stackFromEnd = true }
-        b.rvMessages.adapter = adapter
+        b.rvMessages.adapter = messageAdapter
         b.rvMessages.itemAnimator = null
     }
 
@@ -114,6 +125,7 @@ abstract class ConversationChatFragment : Fragment() {
         b.btnExpandActions.setOnClickListener { actionsExpanded = true; renderInput(b) }
         b.btnPickImage.setOnClickListener { pickImageLauncher.launch("image/*") }
         b.btnPickDocument.setOnClickListener { pickDocumentLauncher.launch("*/*") }
+        b.btnPickLink.setOnClickListener { onPickLinkClick(b) }
         renderInput(b)
     }
 
@@ -142,10 +154,12 @@ abstract class ConversationChatFragment : Fragment() {
                 chatViewModel.uiState.collect { state ->
                     val b = binding ?: return@collect
                     val items = buildChatItems(state.messages, state.currentUserId, isGroup)
-                    adapter?.updateSenders(state.senders, fallbackSender())
-                    val previousCount = adapter?.itemCount ?: 0
-                    adapter?.submitList(items) {
-                        if (items.isNotEmpty() && previousCount != items.size) {
+                    messageAdapter?.updateSenders(state.senders, fallbackSender())
+                    val tailKey = items.lastOrNull()?.key
+                    val shouldScrollBottom = items.isNotEmpty() && (lastTailKey == null || tailKey != lastTailKey)
+                    lastTailKey = tailKey
+                    messageAdapter?.submitList(items) {
+                        if (shouldScrollBottom) {
                             binding?.rvMessages?.scrollToPosition(items.size - 1)
                         }
                     }
@@ -214,20 +228,31 @@ abstract class ConversationChatFragment : Fragment() {
         else -> "Tệp"
     }
 
-    private fun openUrl(url: String) {
+    protected fun scrollToMessageId(messageId: String) {
+        val pos = messageAdapter?.indexOfMessage(messageId) ?: -1
+        if (pos >= 0) {
+            binding?.rvMessages?.post {
+                binding?.rvMessages?.smoothScrollToPosition(pos)
+            }
+        }
+    }
+
+    protected fun openUrl(url: String) {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val normalized = normalizeChatUrl(url) ?: url
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(normalized)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) {
             toast(getString(R.string.chat_link_cannot_open))
         }
     }
 
-    private fun toast(message: String) = Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+    protected fun toast(message: String) = Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
 
     override fun onDestroyView() {
         binding?.rvMessages?.adapter = null
         binding = null
-        adapter = null
+        messageAdapter = null
+        lastTailKey = null
         super.onDestroyView()
     }
 
