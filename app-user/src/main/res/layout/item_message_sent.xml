@@ -6,9 +6,25 @@
     android:layout_height="wrap_content"
     android:gravity="end|bottom"
     android:orientation="horizontal"
-    android:paddingStart="64dp"
+    android:paddingStart="16dp"
     android:paddingEnd="8dp"
     android:paddingVertical="1dp">
+
+    <ImageView
+        android:id="@+id/ivSelectIndicator"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginEnd="10dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_message_sent_circle"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
     <!-- Status sits beside the bubble; invisible (not gone) keeps the bubble from shifting -->
     <ImageView
@@ -33,10 +49,70 @@
             android:id="@+id/tvMessage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:maxWidth="260dp"
+            android:maxWidth="252dp"
             android:textColor="@color/on_primary"
+            android:textColorLink="#D4F6E6"
             android:textSize="15sp"
             tools:text="Chào bạn, tài liệu môn này đã hoàn thành chưa nhỉ?" />
+
+        <LinearLayout
+            android:id="@+id/layoutLinkCard"
+            android:layout_width="230dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_link_card_sent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:importantForAccessibility="no"
+                android:padding="2dp"
+                android:src="@drawable/ic_link"
+                app:tint="@color/on_primary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvLinkTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/on_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="Tài liệu Giải tích 1" />
+
+                <TextView
+                    android:id="@+id/tvLinkUrl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#D0FFFFFF"
+                    android:textSize="11sp"
+                    tools:text="https://studyhub.edu.vn/docs" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_open_in_new"
+                app:tint="@color/on_primary" />
+        </LinearLayout>
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/ivMessageImage"

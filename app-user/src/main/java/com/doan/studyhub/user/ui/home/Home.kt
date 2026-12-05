@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import com.doan.studyhub.core.data.PresenceSync
 import com.doan.studyhub.core.data.model.Profile
 import com.doan.studyhub.core.data.repository.AvatarRepository
 import com.doan.studyhub.core.data.local.AvatarMode
@@ -58,6 +59,7 @@ class Home : Fragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         avatars = AvatarRepository(requireContext())
+        PresenceSync.pingOnline()
         if (state == null) showRoot(Feed())
         setupListeners()
         observeState()

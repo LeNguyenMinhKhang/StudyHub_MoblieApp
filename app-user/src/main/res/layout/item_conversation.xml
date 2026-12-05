@@ -21,6 +21,16 @@
         app:strokeColor="@color/border_subtle"
         app:strokeWidth="1dp" />
 
+    <View
+        android:id="@+id/viewOnlineDot"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:background="@drawable/bg_online_dot"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/ivAvatar"
+        app:layout_constraintEnd_toEndOf="@+id/ivAvatar"
+        tools:visibility="visible" />
+
     <TextView
         android:id="@+id/tvDisplayName"
         android:layout_width="0dp"

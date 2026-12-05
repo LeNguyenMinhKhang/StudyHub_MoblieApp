@@ -13,5 +13,7 @@ data class Profile(
     @SerialName("bio") val bio: String? = null,
     @SerialName("role") val role: String = "user",
     @SerialName("is_banned") val isBanned: Boolean = false,
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("is_online") val isOnline: Boolean = false,
+    @SerialName("last_seen_at") val lastSeenAt: String? = null
 )

@@ -3,9 +3,11 @@ package com.doan.studyhub.core.data.remote
 import com.doan.studyhub.core.data.SupabaseClient
 import com.doan.studyhub.core.data.model.ChatMessage
 import com.doan.studyhub.core.data.model.ConversationSummary
+import com.doan.studyhub.core.data.model.DirectChatDetails
 import com.doan.studyhub.core.data.model.DirectChatRecipient
 import com.doan.studyhub.core.data.model.GroupConversation
 import com.doan.studyhub.core.data.model.MessageSender
+import com.doan.studyhub.core.data.model.PeerPresence
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
@@ -17,10 +19,20 @@ import io.github.jan.supabase.realtime.decodeRecord
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
 import io.github.jan.supabase.storage.storage
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 open class ChatRemoteDataSource(
     private val clientProvider: () -> SupabaseClient = { SupabaseClient }
@@ -102,6 +114,77 @@ open class ChatRemoteDataSource(
         )
     }
 
+    open suspend fun getDirectChatDetails(conversationId: String): DirectChatDetails {
+        return postgrest.rpc(
+            "get_direct_chat_details",
+            buildJsonObject { put("p_conversation_id", conversationId) }
+        ).decodeAs<DirectChatDetails>()
+    }
+
+    open suspend fun editMessage(messageId: String, content: String): ChatMessage {
+        return postgrest.rpc(
+            "edit_direct_message",
+            buildJsonObject {
+                put("p_message_id", messageId)
+                put("p_content", content)
+            }
+        ).decodeAs<ChatMessage>()
+    }
+
+    open suspend fun recallMessage(messageId: String): ChatMessage {
+        return postgrest.rpc(
+            "recall_direct_message",
+            buildJsonObject { put("p_message_id", messageId) }
+        ).decodeAs<ChatMessage>()
+    }
+
+    open suspend fun deleteMessagesForMe(messageIds: List<String>): Int {
+        return postgrest.rpc(
+            "delete_messages_for_me",
+            buildJsonObject {
+                putJsonArray("p_message_ids") { messageIds.forEach { add(JsonPrimitive(it)) } }
+            }
+        ).decodeAs<Int>()
+    }
+
+    open suspend fun clearDirectHistory(conversationId: String, hideConversation: Boolean = false): Int {
+        return postgrest.rpc(
+            "clear_direct_conversation_history",
+            buildJsonObject {
+                put("p_conversation_id", conversationId)
+                put("p_hide_conversation", hideConversation)
+            }
+        ).decodeAs<Int>()
+    }
+
+    open suspend fun pinDirectMessage(conversationId: String, messageId: String?): ChatMessage? {
+        val result = postgrest.rpc(
+            "pin_direct_message",
+            buildJsonObject {
+                put("p_conversation_id", conversationId)
+                if (messageId != null) put("p_message_id", messageId) else put("p_message_id", JsonNull)
+            }
+        )
+        return if (messageId == null) null else result.decodeAs<ChatMessage>()
+    }
+
+    open suspend fun searchMessages(conversationId: String, query: String): List<ChatMessage> {
+        return postgrest.rpc(
+            "search_conversation_messages",
+            buildJsonObject {
+                put("p_conversation_id", conversationId)
+                put("p_query", query)
+            }
+        ).decodeList<ChatMessage>()
+    }
+
+    open suspend fun updateMyPresence(isOnline: Boolean) {
+        postgrest.rpc(
+            "update_my_presence",
+            buildJsonObject { put("p_is_online", isOnline) }
+        )
+    }
+
     open fun observeMessages(conversationId: String): Flow<ChatMessage> = flow {
         val channel = realtime.channel("chat:$conversationId")
         val changeFlow = channel.postgresChangeFlow<PostgresAction>(schema = "public") {
@@ -121,7 +204,50 @@ open class ChatRemoteDataSource(
                 }
             }
         } finally {
-            channel.unsubscribe()
+            withContext(NonCancellable) { runCatching { realtime.removeChannel(channel) } }
+        }
+    }
+
+    open fun observePeerPresence(peerUserId: String): Flow<PeerPresence> = channelFlow {
+        val channel = realtime.channel("presence:$peerUserId:${System.nanoTime()}")
+        try {
+            val changeFlow = channel.postgresChangeFlow<PostgresAction>(schema = "public") {
+                table = "profiles"
+                filter(FilterOperation("id", FilterOperator.EQ, peerUserId))
+            }
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                changeFlow.collect { action ->
+                    if (action is PostgresAction.Update) {
+                        val peer = action.decodeRecord<PeerPresence>()
+                        if (peer.id == peerUserId) send(peer)
+                    }
+                }
+            }
+            yield()
+            channel.subscribe(blockUntilSubscribed = false)
+            awaitCancellation()
+        } finally {
+            withContext(NonCancellable) { runCatching { realtime.removeChannel(channel) } }
+        }
+    }
+
+    open fun observeConversationChanges(conversationId: String): Flow<Unit> = channelFlow {
+        val channel = realtime.channel("conv_meta:$conversationId:${System.nanoTime()}")
+        try {
+            val changeFlow = channel.postgresChangeFlow<PostgresAction>(schema = "public") {
+                table = "conversations"
+                filter(FilterOperation("id", FilterOperator.EQ, conversationId))
+            }
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                changeFlow.collect { action ->
+                    if (action is PostgresAction.Update) send(Unit)
+                }
+            }
+            yield()
+            channel.subscribe(blockUntilSubscribed = false)
+            awaitCancellation()
+        } finally {
+            withContext(NonCancellable) { runCatching { realtime.removeChannel(channel) } }
         }
     }
 }
