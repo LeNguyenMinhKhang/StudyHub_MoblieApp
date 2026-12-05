@@ -3,6 +3,7 @@ package com.doan.studyhub.user.ui.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.doan.studyhub.common.ApiResponse
+import com.doan.studyhub.core.data.local.SearchHistoryStore
 import com.doan.studyhub.core.data.model.SearchResult
 import com.doan.studyhub.core.data.model.SearchTab
 import com.doan.studyhub.core.data.repository.SearchRepository
@@ -17,7 +18,8 @@ import kotlinx.coroutines.launch
 class SearchViewModel @JvmOverloads constructor(
     private val repository: SearchRepository = SearchRepository(),
     private val externalScope: CoroutineScope? = null,
-    private val debounceMs: Long = DEBOUNCE_MS
+    private val debounceMs: Long = DEBOUNCE_MS,
+    private val history: SearchHistoryStore = SearchHistoryStore()
 ) : ViewModel() {
     private val scope get() = externalScope ?: viewModelScope
     private val mutable = MutableStateFlow(SearchUiState())
@@ -28,6 +30,12 @@ class SearchViewModel @JvmOverloads constructor(
     private var generation = 0
     private val tokens = mutableMapOf<SearchTab, Int>()
     private val requests = mutableMapOf<SearchTab, Job>()
+
+    init {
+        repository.currentUserId()?.let { user ->
+            scope.launch { setHistory(history.load(user)) }
+        }
+    }
 
     /** Typing: applies the query once the user pauses for [debounceMs]. */
     fun onQueryChanged(text: String) {
@@ -42,6 +50,28 @@ class SearchViewModel @JvmOverloads constructor(
     fun submit(text: String) {
         debounceJob?.cancel()
         applyQuery(text, force = true)
+        rememberQuery()
+    }
+
+    /** Saves the current query to local history; called on explicit search and when a result is opened. */
+    fun rememberQuery() {
+        val state = mutable.value
+        if (!state.searchable) return
+        updateHistory { user -> history.add(user, state.query) }
+    }
+
+    fun removeHistory(query: String) = updateHistory { user -> history.remove(user, query) }
+
+    fun clearHistory() = updateHistory { user -> history.clear(user); emptyList() }
+
+    private fun updateHistory(change: suspend (String) -> List<String>) {
+        val user = repository.currentUserId() ?: return
+        scope.launch { setHistory(change(user)) }
+    }
+
+    // Read the state only after the store returns, so results that arrived meanwhile are kept.
+    private fun setHistory(entries: List<String>) {
+        mutable.value = mutable.value.copy(history = entries)
     }
 
     fun selectTab(tab: SearchTab) {

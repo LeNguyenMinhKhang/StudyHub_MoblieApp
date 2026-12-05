@@ -74,7 +74,7 @@ sealed interface NotificationSignal {
 /** Templates this client renders; anything else uses the generic fallback. */
 object NotificationTemplates {
     const val SUPPORTED_VERSION = 1
-    val supportedTypes = setOf("friend_request", "friend_accept", "like", "comment")
+    val supportedTypes = setOf("friend_request", "friend_accept", "like", "comment", "new_post")
     fun isSupported(item: AppNotification) =
         item.type in supportedTypes && item.templateVersion == SUPPORTED_VERSION
 }

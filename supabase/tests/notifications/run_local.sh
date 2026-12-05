@@ -2,8 +2,8 @@
 # Runs the notification SQL suite against a LOCAL disposable Supabase stack.
 # Usage: supabase/tests/notifications/run_local.sh [db-container]
 # The container must already contain the base schema (supabase/schema.sql, then the
-# migrations in version order). This script re-applies the two notification
-# migrations (idempotent) and runs 00-03. 01/02 roll back; 03 cleans up its rows.
+# migrations in version order). This script re-applies the notification
+# migrations (idempotent) and runs 00-04. 01/02 roll back; 03 cleans up its rows.
 set -euo pipefail
 container="${1:-supabase_db_studyhub-notification-tests}"
 case "$container" in
@@ -21,7 +21,8 @@ run() {
 }
 run postgres "$root/supabase/migrations/20261106120000_notification_center.sql"
 run postgres "$root/supabase/migrations/20261106120100_notification_delivery.sql"
-for test in 00_fixtures 01_center 02_delivery 03_concurrency; do
+run postgres "$root/supabase/migrations/20261205090000_subject_new_post_notifications.sql"
+for test in 00_fixtures 01_center 02_delivery 03_concurrency 04_new_post; do
   echo "== $test"
   run supabase_admin "$here/$test.sql"
 done

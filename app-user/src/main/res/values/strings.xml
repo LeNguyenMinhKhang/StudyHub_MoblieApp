@@ -58,7 +58,7 @@
     <string name="notification_comment">%1$s đã bình luận bài viết của bạn.</string>
     <string name="notification_best_answer">%1$s đã chọn câu trả lời của bạn là hay nhất.</string>
     <string name="notification_group_added">%1$s đã thêm bạn vào một nhóm.</string>
-    <string name="notification_new_post">%1$s đã đăng bài viết mới.</string>
+    <string name="notification_new_post">%1$s đã đăng bài mới trong môn học bạn theo dõi.</string>
     <string name="notification_filter_all">Tất cả</string>
     <string name="notification_filter_unread">Chưa đọc</string>
     <string name="notification_empty_unread">Bạn đã đọc hết thông báo.</string>
@@ -93,4 +93,7 @@
     <string name="search_document_icon">Tài liệu đính kèm</string>
     <string name="search_document_post">Trong bài: %1$s</string>
     <string name="search_document_meta">%1$s · %2$s</string>
+    <string name="search_history_title">Tìm kiếm gần đây</string>
+    <string name="search_history_clear">Xóa tất cả</string>
+    <string name="search_history_remove">Xóa “%1$s” khỏi lịch sử tìm kiếm</string>
 </resources>
