@@ -16,8 +16,11 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.doan.studyhub.core.data.local.SearchHistoryStore
 import com.doan.studyhub.core.data.model.PostDetail
 import com.doan.studyhub.core.data.model.SearchResult
 import com.doan.studyhub.core.data.model.SearchTab
@@ -37,7 +40,9 @@ import kotlinx.coroutines.launch
 class SearchFragment : Fragment() {
     private var _binding: FragmentSearchBinding? = null
     private val binding get() = requireNotNull(_binding)
-    private val viewModel: SearchViewModel by viewModels()
+    private val viewModel: SearchViewModel by viewModels {
+        viewModelFactory { initializer { SearchViewModel(history = SearchHistoryStore.shared(requireContext())) } }
+    }
     private val auth: AuthViewModel by activityViewModels()
     private val postRepository = PostRepository()
 
@@ -45,6 +50,7 @@ class SearchFragment : Fragment() {
     private lateinit var postAdapter: PostAdapter
     private lateinit var subjectAdapter: SubjectAdapter
     private lateinit var documentAdapter: SearchDocumentAdapter
+    private lateinit var historyAdapter: SearchHistoryAdapter
 
     // Last item lists handed to each adapter, so unchanged tabs are not re-bound.
     private val rendered = mutableMapOf<SearchTab, List<SearchResult>>()
@@ -81,6 +87,7 @@ class SearchFragment : Fragment() {
             (parentFragment as? Home)?.closeDetail() ?: requireActivity().onBackPressedDispatcher.onBackPressed()
         }
         binding.btnSearchRetry.setOnClickListener { viewModel.retry() }
+        binding.btnSearchHistoryClear.setOnClickListener { viewModel.clearHistory() }
         binding.btnSearchMoreRetry.setOnClickListener { viewModel.retry() }
         binding.swipeSearch.setColorSchemeResources(R.color.primary, R.color.secondary, R.color.accent)
         binding.swipeSearch.setOnRefreshListener { viewModel.refresh() }
@@ -122,6 +129,17 @@ class SearchFragment : Fragment() {
     }
 
     private fun setupAdapters() {
+        historyAdapter = SearchHistoryAdapter(
+            onOpen = { query ->
+                binding.edtSearchQuery.setText(query)
+                binding.edtSearchQuery.setSelection(query.length)
+                viewModel.submit(query)
+                hideKeyboard()
+            },
+            onRemove = viewModel::removeHistory
+        )
+        binding.rvSearchHistory.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvSearchHistory.adapter = historyAdapter
         userAdapter = SearchUserAdapter(this) { openDetail(ProfileFragment.forUser(it.id)) }
         documentAdapter = SearchDocumentAdapter { openDetail(PostDetailFragment.newInstance(it.postId)) }
         subjectAdapter = SubjectAdapter(
@@ -195,6 +213,9 @@ class SearchFragment : Fragment() {
             submit(state.selected, previous, tab.items)
         }
 
+        binding.layoutSearchHistory.isVisible = state.showHistory
+        historyAdapter.submitList(state.history)
+
         val phase = state.phase
         binding.rvSearch.isVisible = phase == SearchPhase.CONTENT
         binding.layoutSearchStatus.isVisible = phase != SearchPhase.CONTENT
@@ -264,6 +285,8 @@ class SearchFragment : Fragment() {
 
     private fun openDetail(fragment: Fragment) {
         hideKeyboard()
+        // Opening a result means the query was useful even without pressing the search key.
+        viewModel.rememberQuery()
         (parentFragment as? Home)?.openDetail(fragment)
     }
 
@@ -275,6 +298,7 @@ class SearchFragment : Fragment() {
 
     override fun onDestroyView() {
         binding.rvSearch.adapter = null
+        binding.rvSearchHistory.adapter = null
         _binding = null
         super.onDestroyView()
     }

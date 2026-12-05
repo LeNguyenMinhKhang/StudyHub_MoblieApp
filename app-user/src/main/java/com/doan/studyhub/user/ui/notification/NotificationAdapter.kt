@@ -53,6 +53,7 @@ class NotificationAdapter(
         "friend_request" -> R.string.notification_friend_request
         "friend_accept" -> R.string.notification_friend_accept
         "like" -> R.string.notification_like
+        "new_post" -> R.string.notification_new_post
         else -> R.string.notification_comment
     }
 

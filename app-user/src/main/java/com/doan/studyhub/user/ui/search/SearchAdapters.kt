@@ -11,6 +11,7 @@ import com.doan.studyhub.core.data.model.DocumentSearchItem
 import com.doan.studyhub.core.data.model.ProfileSearchItem
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.ItemSearchDocumentBinding
+import com.doan.studyhub.user.databinding.ItemSearchHistoryBinding
 import com.doan.studyhub.user.databinding.ItemSearchUserBinding
 import com.doan.studyhub.user.ui.profile.AvatarImageLoader
 
@@ -70,5 +71,31 @@ class SearchDocumentAdapter(
     private object Diff : DiffUtil.ItemCallback<DocumentSearchItem>() {
         override fun areItemsTheSame(old: DocumentSearchItem, new: DocumentSearchItem) = old.id == new.id
         override fun areContentsTheSame(old: DocumentSearchItem, new: DocumentSearchItem) = old == new
+    }
+}
+
+class SearchHistoryAdapter(
+    private val onOpen: (String) -> Unit,
+    private val onRemove: (String) -> Unit
+) : ListAdapter<String, SearchHistoryAdapter.Holder>(Diff) {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+        Holder(ItemSearchHistoryBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(holder: Holder, position: Int) = holder.bind(getItem(position))
+
+    inner class Holder(private val binding: ItemSearchHistoryBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(query: String) {
+            binding.tvSearchHistoryQuery.text = query
+            binding.layoutSearchHistoryQuery.setOnClickListener { onOpen(query) }
+            binding.btnSearchHistoryRemove.contentDescription =
+                binding.root.context.getString(R.string.search_history_remove, query)
+            binding.btnSearchHistoryRemove.setOnClickListener { onRemove(query) }
+        }
+    }
+
+    private object Diff : DiffUtil.ItemCallback<String>() {
+        override fun areItemsTheSame(old: String, new: String) = old == new
+        override fun areContentsTheSame(old: String, new: String) = old == new
     }
 }
