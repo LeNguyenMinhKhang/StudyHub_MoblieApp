@@ -1,6 +1,7 @@
 
 package com.doan.studyhub.user.ui.profile
 
+import com.doan.studyhub.user.ui.report.ReportDialogHelper
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -146,6 +147,26 @@ class ProfileFragment : Fragment() {
                 confirmUnblockUser()
             } else if (!snapshot.isBlocked) {
                 confirmBlockUser()
+            }
+        }
+
+        binding.btnReportProfile.setOnClickListener {
+            val profile = viewModel.uiState.value.profile
+            val userId = profile?.id
+
+            if (!userId.isNullOrBlank()) {
+                ReportDialogHelper.show(
+                    fragment = this,
+                    targetType = "user",
+                    targetId = userId,
+                    title = "Báo cáo tài khoản"
+                )
+            } else {
+                Toast.makeText(
+                    requireContext(),
+                    "Không tìm thấy tài khoản.",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
@@ -326,6 +347,25 @@ class ProfileFragment : Fragment() {
                     query = "#$tag",
                     tab = com.doan.studyhub.core.data.model.SearchTab.POSTS
                 )
+            },
+
+            onReportClick = { detail ->
+                val postId = detail.post.id
+
+                if (!postId.isNullOrBlank()) {
+                    ReportDialogHelper.show(
+                        fragment = this,
+                        targetType = "post",
+                        targetId = postId,
+                        title = "Báo cáo bài viết"
+                    )
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Không tìm thấy ID bài viết.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         )
 
@@ -490,6 +530,8 @@ class ProfileFragment : Fragment() {
 
             binding.btnEditProfile.isVisible = state.isOwner
             binding.btnFindProfile.isVisible = state.isOwner
+            binding.btnReportProfile.isVisible =
+                !state.isOwner && !profile.id.isNullOrBlank()
 
             if (state.isOwner) {
                 renderBlock(block.uiState.value)

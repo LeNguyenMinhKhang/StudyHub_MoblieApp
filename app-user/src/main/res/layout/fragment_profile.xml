@@ -154,6 +154,16 @@
                     app:iconGravity="textStart"
                     app:backgroundTint="@color/primary"
                     android:textColor="@color/on_primary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnReportProfile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Báo cáo tài khoản"
+                    android:textColor="@android:color/holo_red_dark"
+                    android:visibility="gone"
+                    app:backgroundTint="@color/border_subtle" />
             </LinearLayout>
 
             <!-- User Posts Section -->

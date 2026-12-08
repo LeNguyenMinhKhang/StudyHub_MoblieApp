@@ -1,6 +1,7 @@
 
 package com.doan.studyhub.user.ui.feed
 
+import com.doan.studyhub.user.ui.report.ReportDialogHelper
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -211,6 +212,25 @@ class Feed : Fragment() {
                     query = "#$tag",
                     tab = com.doan.studyhub.core.data.model.SearchTab.POSTS
                 )
+            },
+
+            onReportClick = { detail ->
+                val postId = detail.post.id
+
+                if (!postId.isNullOrBlank()) {
+                    ReportDialogHelper.show(
+                        fragment = this@Feed,
+                        targetType = "post",
+                        targetId = postId,
+                        title = "Báo cáo bài viết"
+                    )
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Không tìm thấy ID bài viết.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         )
 

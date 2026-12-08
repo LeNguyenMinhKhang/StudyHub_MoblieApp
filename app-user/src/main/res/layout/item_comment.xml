@@ -133,6 +133,22 @@
             android:clickable="true"
             android:focusable="true" />
 
+        <TextView
+            android:id="@+id/btnReportComment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:text="Báo cáo"
+            android:textColor="#D64545"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="true" />
+
     </LinearLayout>
 
     <TextView
