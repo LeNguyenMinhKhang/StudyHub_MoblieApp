@@ -1,6 +1,7 @@
 
 package com.doan.studyhub.user.ui.post
 
+import com.doan.studyhub.user.ui.report.ReportDialogHelper
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -93,7 +94,25 @@ class PostDetailFragment : Fragment() {
             onDeleteClick = ::confirmDeleteComment,
             onMarkBestAnswerClick = ::confirmMarkBestAnswer,
             onReactionClick = ::handleCommentReaction,
-            onReactionSummaryClick = ::showCommentReactionUsers
+            onReactionSummaryClick = ::showCommentReactionUsers,
+            onReportClick = { item ->
+                val commentId = item.comment.id
+
+                if (!commentId.isNullOrBlank()) {
+                    ReportDialogHelper.show(
+                        fragment = this,
+                        targetType = "comment",
+                        targetId = commentId,
+                        title = "Báo cáo bình luận"
+                    )
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Không tìm thấy ID bình luận.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
         )
 
         binding.rvDetailComments.layoutManager =

@@ -22,7 +22,8 @@ class CommentAdapter(
     private val onDeleteClick: (CommentWithAuthor) -> Unit = {},
     private val onMarkBestAnswerClick: (CommentWithAuthor) -> Unit = {},
     private val onReactionClick: (CommentWithAuthor, String) -> Unit = { _, _ -> },
-    private val onReactionSummaryClick: (CommentWithAuthor) -> Unit = {}
+    private val onReactionSummaryClick: (CommentWithAuthor) -> Unit = {},
+    private val onReportClick: (CommentWithAuthor) -> Unit = {}
 ) : RecyclerView.Adapter<CommentAdapter.CommentViewHolder>() {
 
     private val items = mutableListOf<CommentWithAuthor>()
@@ -139,6 +140,9 @@ class CommentAdapter(
         binding.btnMarkBestAnswer.text =
             if (comment.isBestAnswer) "Bỏ chọn hay nhất" else "Chọn hay nhất"
 
+        binding.btnReportComment.visibility =
+            if (!isCommentOwner) View.VISIBLE else View.GONE
+
         binding.btnReplyComment.setOnClickListener {
             onReplyClick(item)
         }
@@ -153,6 +157,10 @@ class CommentAdapter(
 
         binding.btnMarkBestAnswer.setOnClickListener {
             onMarkBestAnswerClick(item)
+        }
+
+        binding.btnReportComment.setOnClickListener {
+            onReportClick(item)
         }
 
         bindReaction(binding, item)

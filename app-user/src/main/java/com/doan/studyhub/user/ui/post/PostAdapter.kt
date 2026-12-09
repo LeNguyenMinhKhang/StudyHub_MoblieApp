@@ -35,6 +35,7 @@ class PostAdapter(
     private val onEditClick: (PostDetail) -> Unit,
     private val onDeleteClick: (PostDetail) -> Unit,
     private val onAuthorClick: ((String) -> Unit)? = null,
+    private val onReportClick: ((PostDetail) -> Unit)? = null,
 
     // Callback xử lý Like từ Fragment
     private val onLikeClick: ((
@@ -50,6 +51,7 @@ class PostAdapter(
 
     // Callback khi click vào Hashtag chip
     private val onHashtagClick: ((String) -> Unit)? = null
+
 ) : RecyclerView.Adapter<PostAdapter.ViewHolder>() {
 
     private val posts = mutableListOf<PostDetail>()
@@ -59,6 +61,7 @@ class PostAdapter(
 
     // Những bài viết đang gửi yêu cầu Bookmark
     private val pendingBookmarkPostIds = mutableSetOf<String>()
+
 
     fun submitList(newList: List<PostDetail>) {
         posts.clear()
@@ -378,10 +381,11 @@ class PostAdapter(
                         ignoreCase = true
                     )
 
-            binding.btnPostMore.isVisible = isOwner
+            binding.btnPostMore.isVisible =
+                isOwner || (!isOwner && onReportClick != null)
 
             binding.btnPostMore.setOnClickListener { view ->
-                showPopupMenu(view, item)
+                showPopupMenu(view, item, isOwner)
             }
 
             // Like: sử dụng dữ liệu thật từ PostDetail
@@ -831,12 +835,19 @@ class PostAdapter(
 
         private fun showPopupMenu(
             view: View,
-            item: PostDetail
+            item: PostDetail,
+            isOwner: Boolean
         ) {
             val popup = PopupMenu(view.context, view)
 
-            popup.menu.add(0, 1, 0, "Chỉnh sửa bài viết")
-            popup.menu.add(0, 2, 1, "Xóa bài viết")
+            if (isOwner) {
+                popup.menu.add(0, 1, 0, "Chỉnh sửa bài viết")
+                popup.menu.add(0, 2, 1, "Xóa bài viết")
+            } else {
+                if (onReportClick != null) {
+                    popup.menu.add(0, 3, 0, "Báo cáo bài viết")
+                }
+            }
 
             popup.setOnMenuItemClickListener { menuItem ->
                 when (menuItem.itemId) {
@@ -844,12 +855,14 @@ class PostAdapter(
                         onEditClick(item)
                         true
                     }
-
                     2 -> {
                         onDeleteClick(item)
                         true
                     }
-
+                    3 -> {
+                        onReportClick?.invoke(item)
+                        true
+                    }
                     else -> false
                 }
             }
