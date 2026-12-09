@@ -70,7 +70,12 @@ object BubbleShapes {
         val radii = if (mine) floatArrayOf(round, round, top, top, bottom, bottom, round, round)
         else floatArrayOf(top, top, round, round, round, round, bottom, bottom)
         return GradientDrawable().apply {
-            setColor(ContextCompat.getColor(context, if (mine) R.color.primary else R.color.surface_variant))
+            if (mine) {
+                setColor(ContextCompat.getColor(context, R.color.primary))
+            } else {
+                setColor(ContextCompat.getColor(context, R.color.surface_light))
+                setStroke((1f * density).toInt().coerceAtLeast(1), ContextCompat.getColor(context, R.color.border_subtle))
+            }
             cornerRadii = radii
         }
     }

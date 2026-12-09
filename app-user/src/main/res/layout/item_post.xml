@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Material3.CardView.Outlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="0dp"
-    android:layout_marginTop="0dp"
-    android:layout_marginBottom="8dp"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="6dp"
     app:cardBackgroundColor="#FFFFFF"
-    app:cardCornerRadius="0dp"
-    app:cardElevation="1dp"
-    app:strokeColor="@color/divider"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/border_subtle"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -25,13 +25,13 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="16dp"
-            android:paddingTop="12dp"
+            android:paddingTop="14dp"
             android:paddingBottom="6dp">
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                app:cardCornerRadius="20dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                app:cardCornerRadius="21dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
@@ -56,6 +56,8 @@
                     android:id="@+id/tvPostAuthorName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -63,6 +65,7 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -96,12 +99,12 @@
                 android:id="@+id/tvPostTypeBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_streak_pill"
+                android:background="@drawable/bg_pill_subtle"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
                 android:text="Kiến thức"
                 android:textColor="@color/primary"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <!-- More Options Button -->
@@ -112,9 +115,10 @@
                 android:layout_marginStart="4dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Lựa chọn"
-                android:padding="6dp"
-                android:src="@drawable/ic_settings"
-                android:visibility="gone" />
+                android:padding="5dp"
+                android:src="@drawable/ic_more_vert"
+                android:visibility="gone"
+                app:tint="@color/text_secondary" />
         </LinearLayout>
 
         <!-- 2. Subject Tag (if available) -->
@@ -123,10 +127,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/bg_streak_pill"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="3dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_pill_subtle"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
             android:textColor="@color/primary_dark"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -148,9 +152,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="5dp"
             android:ellipsize="end"
-            android:lineSpacingExtra="2dp"
+            android:lineSpacingExtra="3dp"
             android:maxLines="4"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
@@ -161,16 +165,23 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="6dp"
-            android:visibility="gone" />
+            android:layout_marginTop="8dp"
+            android:visibility="gone"
+            app:chipSpacingHorizontal="6dp"
+            app:chipSpacingVertical="4dp" />
 
-        <!-- 4. Edge-to-Edge Image Preview (Facebook style) -->
-        <FrameLayout
+        <!-- 4. Rounded Image Preview -->
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardPostImagePreview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
             android:layout_marginTop="10dp"
-            android:visibility="gone">
+            android:visibility="gone"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border_subtle"
+            app:strokeWidth="1dp">
 
             <ImageView
                 android:id="@+id/imgPostImagePreview"
@@ -178,9 +189,9 @@
                 android:layout_height="wrap_content"
                 android:adjustViewBounds="true"
                 android:contentDescription="Ảnh bài viết"
-                android:maxHeight="440dp"
-                android:scaleType="fitCenter" />
-        </FrameLayout>
+                android:maxHeight="360dp"
+                android:scaleType="centerCrop" />
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- 5. Attachments Indicator -->
         <LinearLayout
@@ -188,9 +199,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_link_card_received"
             android:gravity="center_vertical"
             android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="7dp"
             android:visibility="gone">
 
             <ImageView
@@ -206,7 +220,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:textColor="@color/primary"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -217,7 +231,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="10dp"
-            android:paddingVertical="4dp"
+            android:paddingVertical="3dp"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
             android:visibility="gone" />
@@ -226,19 +240,18 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginHorizontal="12dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
             android:background="@color/divider" />
 
-        <!-- 6. Action Bar: Thích (1), Bình luận (1), Chia sẻ -->
+        <!-- 6. Action Bar: Thích, Bình luận, Lưu, Chia sẻ -->
         <LinearLayout
             android:id="@+id/layoutPostActions"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:background="#FFFFFF"
+            android:layout_height="46dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="8dp">
+            android:paddingHorizontal="6dp">
 
             <!-- Like Action Button -->
             <LinearLayout
@@ -263,7 +276,7 @@
                     android:id="@+id/tvPostLikeLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="5dp"
                     android:text="Thích"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
@@ -274,7 +287,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:text="1"
+                    android:text="0"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -284,7 +297,7 @@
                 android:id="@+id/btnPostComment"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_weight="1.15"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
@@ -302,7 +315,8 @@
                     android:id="@+id/tvPostCommentLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="5dp"
+                    android:maxLines="1"
                     android:text="Bình luận"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
@@ -323,7 +337,7 @@
                 android:id="@+id/btnPostBookmark"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_weight="0.85"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
@@ -341,7 +355,8 @@
                     android:id="@+id/tvPostBookmarkLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="4dp"
+                    android:maxLines="1"
                     android:text="Lưu"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
@@ -353,7 +368,7 @@
                 android:id="@+id/btnPostShare"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_weight="0.9"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:contentDescription="@string/post_share_title"
@@ -371,7 +386,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="4dp"
                     android:maxLines="1"
                     android:text="Chia sẻ"
                     android:textColor="@color/text_secondary"

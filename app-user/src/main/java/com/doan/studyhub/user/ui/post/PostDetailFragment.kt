@@ -301,13 +301,19 @@ class PostDetailFragment : Fragment() {
         if (detail.hashtags.isNotEmpty()) {
             binding.chipGroupDetailHashtags.isVisible = true
             binding.chipGroupDetailHashtags.removeAllViews()
+            val density = resources.displayMetrics.density
             detail.hashtags.forEach { tag ->
                 val chip = com.google.android.material.chip.Chip(requireContext()).apply {
                     text = "#$tag"
                     isClickable = true
                     isCheckable = false
                     textSize = 12f
-                    setChipBackgroundColorResource(R.color.surface_variant)
+                    setEnsureMinTouchTargetSize(false)
+                    chipMinHeight = 28f * density
+                    chipCornerRadius = 50f * density
+                    chipStrokeWidth = 1f * density
+                    setChipStrokeColorResource(R.color.border_subtle)
+                    setChipBackgroundColorResource(R.color.primary_container)
                     setTextColor(ContextCompat.getColor(context, R.color.primary))
                     setOnClickListener {
                         (parentFragment as? Home)?.openSearch(
