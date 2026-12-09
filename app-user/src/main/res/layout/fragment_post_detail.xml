@@ -5,432 +5,490 @@
     android:layout_height="match_parent"
     android:background="@color/background_light">
 
-    <ScrollView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:orientation="vertical">
 
+        <!-- Elevated Header Bar -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
+            android:layout_height="58dp"
+            android:background="@color/surface_light"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp">
 
-            <!-- Header Bar -->
+            <ImageButton
+                android:id="@+id/btnBackPostDetail"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Quay lại"
+                android:padding="9dp"
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/primary" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="Chi tiết bài viết"
+                android:textColor="@color/text_primary"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnBookmarkPostDetail"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Lưu bài viết"
+                android:padding="9dp"
+                android:src="@drawable/ic_bookmark_outline"
+                app:tint="@color/text_secondary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEditPostDetail"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Sửa"
+                android:textColor="@color/primary"
+                android:textSize="12sp"
+                android:visibility="gone"
+                app:cornerRadius="10dp"
+                app:strokeColor="@color/border_subtle" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDeletePostDetail"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="Xóa"
+                android:textColor="@color/error"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/divider" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:padding="16dp">
 
-                <ImageView
-                    android:id="@+id/btnBackPostDetail"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Back"
-                    android:padding="6dp"
-                    android:src="@drawable/ic_chevron_right"
-                    android:rotation="180" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:text="Chi tiết bài viết"
-                    android:textColor="@color/text_primary"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <ImageButton
-                    android:id="@+id/btnBookmarkPostDetail"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Lưu bài viết"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_bookmark_outline"
-                    app:tint="@color/text_secondary" />
-
-                <Button
-                    android:id="@+id/btnEditPostDetail"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Sửa"
-                    android:textColor="@color/primary"
-                    android:visibility="gone" />
-
-                <Button
-                    android:id="@+id/btnDeletePostDetail"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Xóa"
-                    android:textColor="@color/error"
-                    android:visibility="gone" />
-            </LinearLayout>
-
-            <!-- Author Info -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
+                <!-- Post Content Card -->
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    app:cardCornerRadius="24dp"
+                    style="@style/Widget.Material3.CardView.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/border_subtle"
                     app:strokeWidth="1dp">
 
-                    <ImageView
-                        android:id="@+id/imgDetailAuthorAvatar"
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="Avatar"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/ic_person" />
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <!-- Author Info -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="46dp"
+                                android:layout_height="46dp"
+                                app:cardCornerRadius="23dp"
+                                app:cardElevation="0dp"
+                                app:strokeColor="@color/border_subtle"
+                                app:strokeWidth="1dp">
+
+                                <ImageView
+                                    android:id="@+id/imgDetailAuthorAvatar"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:contentDescription="Avatar"
+                                    android:scaleType="centerCrop"
+                                    android:src="@drawable/ic_person" />
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvDetailAuthorName"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="16sp"
+                                    android:textStyle="bold" />
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/tvDetailPostTime"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:textColor="@color/text_muted"
+                                        android:textSize="12sp" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginHorizontal="4dp"
+                                        android:text="·"
+                                        android:textColor="@color/text_muted"
+                                        android:textSize="12sp" />
+
+                                    <ImageView
+                                        android:id="@+id/imgDetailVisibility"
+                                        android:layout_width="13dp"
+                                        android:layout_height="13dp"
+                                        android:contentDescription="Quyền riêng tư"
+                                        android:src="@drawable/ic_public"
+                                        app:tint="@color/text_muted" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvDetailTypeBadge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_pill_subtle"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp"
+                                android:textColor="@color/primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- Subject Tag -->
+                        <TextView
+                            android:id="@+id/tvDetailSubjectTag"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_pill_subtle"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:textColor="@color/primary_dark"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <!-- Title & Content -->
+                        <TextView
+                            android:id="@+id/tvDetailTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:textColor="@color/text_primary"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvDetailContent"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:lineSpacingExtra="4dp"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="15sp" />
+
+                        <!-- Hashtags -->
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipGroupDetailHashtags"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:visibility="gone"
+                            app:chipSpacingHorizontal="6dp"
+                            app:chipSpacingVertical="4dp" />
+
+                        <!-- Post Image Preview -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardDetailImagePreview"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:visibility="gone"
+                            app:cardCornerRadius="14dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/border_subtle"
+                            app:strokeWidth="1dp">
+
+                            <ImageView
+                                android:id="@+id/imgDetailImagePreview"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:adjustViewBounds="true"
+                                android:contentDescription="Detail image"
+                                android:maxHeight="480dp"
+                                android:scaleType="fitCenter" />
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Files Section -->
+                        <TextView
+                            android:id="@+id/tvDetailFilesHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="Tài liệu &amp; File đính kèm"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvDetailFiles"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:nestedScrollingEnabled="false" />
+
+                        <!-- Post Reaction Summary -->
+                        <TextView
+                            android:id="@+id/tvDetailPostReactionSummary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:paddingVertical="4dp"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="10dp"
+                            android:background="@color/divider" />
+
+                        <!-- Post Reactions -->
+                        <LinearLayout
+                            android:id="@+id/layoutDetailPostReactions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/btnDetailPostReaction"
+                                android:layout_width="wrap_content"
+                                android:layout_height="38dp"
+                                android:background="@drawable/bg_chat_search_bar"
+                                android:gravity="center"
+                                android:paddingHorizontal="16dp"
+                                android:text="👍 Thích"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Comments Section -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/layoutDetailComments"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
+                    android:layout_marginTop="20dp"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/tvDetailAuthorName"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
+                    <!-- Comments Header -->
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
-                            android:id="@+id/tvDetailPostTime"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/text_muted"
-                            android:textSize="13sp" />
+                            android:layout_weight="1"
+                            android:text="Bình luận"
+                            android:textColor="@color/text_primary"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvDetailCommentCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginHorizontal="4dp"
-                            android:text="·"
+                            android:text="0 bình luận"
                             android:textColor="@color/text_muted"
                             android:textSize="13sp" />
-
-                        <ImageView
-                            android:id="@+id/imgDetailVisibility"
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:contentDescription="Quyền riêng tư"
-                            android:src="@drawable/ic_public"
-                            app:tint="@color/text_muted" />
                     </LinearLayout>
-                </LinearLayout>
 
-                <TextView
-                    android:id="@+id/tvDetailTypeBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_streak_pill"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
-                    android:textColor="@color/primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                    <!-- Loading Comments -->
+                    <ProgressBar
+                        android:id="@+id/progressDetailComments"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="16dp"
+                        android:indeterminateTint="@color/primary"
+                        android:visibility="gone" />
 
-            <!-- Subject Tag -->
-            <TextView
-                android:id="@+id/tvDetailSubjectTag"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@color/primary_container"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:textColor="@color/primary_dark"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <!-- Title & Content -->
-            <TextView
-                android:id="@+id/tvDetailTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:textColor="@color/text_primary"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvDetailContent"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:lineSpacingExtra="4dp"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp" />
-
-            <!-- Hashtags -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupDetailHashtags"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:visibility="gone" />
-
-            <!-- Post Image Preview -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardDetailImagePreview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:visibility="gone"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/border_subtle"
-                app:strokeWidth="1dp">
-
-                <ImageView
-                    android:id="@+id/imgDetailImagePreview"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:adjustViewBounds="true"
-                    android:maxHeight="500dp"
-                    android:contentDescription="Detail image"
-                    android:scaleType="fitCenter" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Post Reaction Summary -->
-            <TextView
-                android:id="@+id/tvDetailPostReactionSummary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:paddingVertical="6dp"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp"
-                android:visibility="gone" />
-
-            <!-- Files Section -->
-            <TextView
-                android:id="@+id/tvDetailFilesHeader"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="Tài liệu &amp; File đính kèm"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvDetailFiles"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
-
-            <!-- Post Reactions -->
-            <LinearLayout
-                android:id="@+id/layoutDetailPostReactions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/btnDetailPostReaction"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:gravity="center"
-                    android:paddingHorizontal="14dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:text="👍 Thích"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-
-            </LinearLayout>
-
-        <!-- Comments Section -->
-        <LinearLayout
-            android:id="@+id/layoutDetailComments"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:orientation="vertical">
-
-            <!-- Comments Header -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Bình luận"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvDetailCommentCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0 bình luận"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- Loading Comments -->
-            <ProgressBar
-                android:id="@+id/progressDetailComments"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="16dp"
-                android:visibility="gone" />
-
-            <!-- Empty Comments -->
-            <TextView
-                android:id="@+id/tvDetailCommentsEmpty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="center"
-                android:padding="16dp"
-                android:text="Chưa có bình luận nào. Hãy là người đầu tiên bình luận!"
-                android:textColor="@color/text_muted"
-                android:textSize="14sp"
-                android:visibility="gone" />
-
-            <!-- Error Comments -->
-            <TextView
-                android:id="@+id/tvDetailCommentsError"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:padding="12dp"
-                android:text="Không thể tải bình luận. Vui lòng kiểm tra kết nối và thử lại."
-                android:textColor="@color/error"
-                android:textSize="14sp"
-                android:visibility="gone" />
-
-            <!-- Retry Button -->
-            <Button
-                android:id="@+id/btnRetryDetailComments"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="4dp"
-                android:text="Thử lại"
-                android:textAllCaps="false"
-                android:visibility="gone" />
-
-            <!-- Comments List -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvDetailComments"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:nestedScrollingEnabled="false" />
-
-            <!-- Comment Input -->
-            <LinearLayout
-                android:id="@+id/layoutDetailCommentInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="center_vertical"
-                android:orientation="vertical">
-
-                <!-- Cancel Reply -->
-                <TextView
-                    android:id="@+id/btnCancelReply"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="Hủy trả lời"
-                    android:textColor="@color/primary"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
-
-                <!-- Input and Send Button -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <EditText
-                        android:id="@+id/edtDetailComment"
-                        android:layout_width="0dp"
+                    <!-- Empty Comments -->
+                    <TextView
+                        android:id="@+id/tvDetailCommentsEmpty"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:background="@android:drawable/edit_text"
-                        android:hint="Viết bình luận..."
-                        android:inputType="textCapSentences|textMultiLine"
-                        android:maxLines="4"
-                        android:minHeight="48dp"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="10dp"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_muted"
-                        android:textSize="14sp" />
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:padding="16dp"
+                        android:text="Chưa có bình luận nào. Hãy là người đầu tiên bình luận!"
+                        android:textColor="@color/text_muted"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
 
-                    <!-- Send Button with Loading -->
-                    <FrameLayout
+                    <!-- Error Comments -->
+                    <TextView
+                        android:id="@+id/tvDetailCommentsError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:padding="12dp"
+                        android:text="Không thể tải bình luận. Vui lòng kiểm tra kết nối và thử lại."
+                        android:textColor="@color/error"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <!-- Retry Button -->
+                    <Button
+                        android:id="@+id/btnRetryDetailComments"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="8dp">
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="4dp"
+                        android:text="Thử lại"
+                        android:textAllCaps="false"
+                        android:visibility="gone" />
 
-                        <Button
-                            android:id="@+id/btnSendDetailComment"
+                    <!-- Comments List -->
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvDetailComments"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:nestedScrollingEnabled="false" />
+
+                    <!-- Comment Input -->
+                    <LinearLayout
+                        android:id="@+id/layoutDetailCommentInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginBottom="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="vertical">
+
+                        <!-- Cancel Reply -->
+                        <TextView
+                            android:id="@+id/btnCancelReply"
                             android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:minWidth="64dp"
-                            android:text="Gửi"
-                            android:textAllCaps="false" />
-
-                        <ProgressBar
-                            android:id="@+id/progressSendComment"
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_gravity="center"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:text="Hủy trả lời"
+                            android:textColor="@color/primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
                             android:visibility="gone" />
 
-                    </FrameLayout>
+                        <!-- Input and Send Button -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
+                            <EditText
+                                android:id="@+id/edtDetailComment"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_chat_input"
+                                android:hint="Viết bình luận..."
+                                android:inputType="textCapSentences|textMultiLine"
+                                android:maxLines="4"
+                                android:minHeight="46dp"
+                                android:paddingHorizontal="16dp"
+                                android:paddingVertical="10dp"
+                                android:textColor="@color/text_primary"
+                                android:textColorHint="@color/text_muted"
+                                android:textSize="14sp" />
+
+                            <FrameLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="46dp"
+                                android:layout_marginStart="8dp">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnSendDetailComment"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="46dp"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:minWidth="68dp"
+                                    android:text="Gửi"
+                                    android:textAllCaps="false"
+                                    android:textStyle="bold"
+                                    app:backgroundTint="@color/primary"
+                                    app:cornerRadius="23dp" />
+
+                                <ProgressBar
+                                    android:id="@+id/progressSendComment"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:layout_gravity="center"
+                                    android:indeterminateTint="@color/on_primary"
+                                    android:visibility="gone" />
+
+                            </FrameLayout>
+                        </LinearLayout>
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
-
-        </LinearLayout>
-
-        </LinearLayout>
-    </ScrollView>
+        </ScrollView>
+    </LinearLayout>
 
     <!-- Main Loading -->
     <ProgressBar
@@ -438,6 +496,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:indeterminateTint="@color/primary"
         android:visibility="gone" />
 
 </FrameLayout>

@@ -6,15 +6,17 @@
     android:background="@color/background_light"
     android:orientation="vertical">
 
+    <!-- Elevated Search Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/surface_light"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
+        android:paddingStart="6dp"
         android:paddingTop="12dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="4dp">
+        android:paddingEnd="14dp"
+        android:paddingBottom="10dp">
 
         <ImageButton
             android:id="@+id/btnSearchBack"
@@ -28,13 +30,13 @@
         <EditText
             android:id="@+id/edtSearchQuery"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="44dp"
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:autofillHints="no"
-            android:background="@drawable/bg_chat_input"
+            android:background="@drawable/bg_chat_search_bar"
             android:drawableStart="@drawable/ic_search"
-            android:drawablePadding="8dp"
+            android:drawablePadding="10dp"
             android:drawableTint="@color/text_secondary"
             android:hint="@string/search_hint"
             android:imeOptions="actionSearch"
@@ -45,19 +47,26 @@
             android:paddingHorizontal="14dp"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_muted"
-            android:textSize="15sp" />
+            android:textSize="14sp" />
     </LinearLayout>
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabsSearch"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/background_light"
+        android:layout_height="44dp"
+        android:background="@color/surface_light"
         app:tabGravity="fill"
         app:tabIndicatorColor="@color/primary"
+        app:tabIndicatorFullWidth="false"
+        app:tabIndicatorHeight="3dp"
         app:tabMode="fixed"
         app:tabSelectedTextColor="@color/primary"
         app:tabTextColor="@color/text_secondary" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/divider" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeSearch"
@@ -74,7 +83,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:padding="12dp" />
+                android:paddingVertical="8dp" />
 
             <LinearLayout
                 android:id="@+id/layoutSearchStatus"
@@ -83,7 +92,7 @@
                 android:layout_gravity="top"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:paddingTop="32dp"
+                android:paddingTop="40dp"
                 android:visibility="gone">
 
                 <ProgressBar
@@ -91,6 +100,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:contentDescription="@string/search_loading"
+                    android:indeterminateTint="@color/primary"
                     android:visibility="gone" />
 
                 <TextView
@@ -99,16 +109,20 @@
                     android:layout_height="wrap_content"
                     android:accessibilityLiveRegion="polite"
                     android:gravity="center"
-                    android:padding="16dp"
+                    android:padding="20dp"
                     android:textColor="@color/text_muted"
+                    android:textSize="14sp"
                     android:visibility="gone" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSearchRetry"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/profile_retry"
-                    android:visibility="gone" />
+                    android:visibility="gone"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/border_subtle" />
             </LinearLayout>
 
             <LinearLayout
@@ -125,8 +139,8 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
-                    android:paddingTop="8dp"
-                    android:paddingEnd="4dp">
+                    android:paddingTop="12dp"
+                    android:paddingEnd="8dp">
 
                     <TextView
                         android:layout_width="0dp"
@@ -135,7 +149,7 @@
                         android:accessibilityHeading="true"
                         android:text="@string/search_history_title"
                         android:textColor="@color/text_primary"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <Button
@@ -143,7 +157,8 @@
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/search_history_clear" />
+                        android:text="@string/search_history_clear"
+                        android:textColor="@color/primary" />
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -168,6 +183,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:contentDescription="@string/search_loading_more"
+            android:indeterminateTint="@color/primary"
             android:visibility="gone" />
 
         <TextView

@@ -289,13 +289,19 @@ class PostAdapter(
                 binding.chipGroupPostHashtags.isVisible = true
                 binding.chipGroupPostHashtags.removeAllViews()
                 val context = binding.root.context
+                val density = context.resources.displayMetrics.density
                 item.hashtags.forEach { tag ->
                     val chip = com.google.android.material.chip.Chip(context).apply {
                         text = "#$tag"
                         isClickable = true
                         isCheckable = false
                         textSize = 12f
-                        setChipBackgroundColorResource(R.color.surface_variant)
+                        setEnsureMinTouchTargetSize(false)
+                        chipMinHeight = 28f * density
+                        chipCornerRadius = 50f * density
+                        chipStrokeWidth = 1f * density
+                        setChipStrokeColorResource(R.color.border_subtle)
+                        setChipBackgroundColorResource(R.color.primary_container)
                         setTextColor(ContextCompat.getColor(context, R.color.primary))
                         setOnClickListener {
                             onHashtagClick?.invoke(tag)
