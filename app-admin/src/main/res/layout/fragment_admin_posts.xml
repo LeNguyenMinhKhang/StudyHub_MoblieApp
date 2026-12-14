@@ -4,75 +4,88 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F6FA"
-    android:padding="16dp">
+    android:background="@color/background_light"
+    android:padding="18dp">
 
-    <!-- Tiêu đề -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Quản lý bài viết"
-        android:textSize="22sp"
+        android:textSize="23sp"
         android:textStyle="bold"
-        android:textColor="#1F2937"
-        android:layout_marginBottom="12dp" />
+        android:textColor="@color/text_primary" />
 
-    <!-- Thanh tìm kiếm -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Theo dõi và quản lý bài viết của người dùng"
+        android:textSize="13sp"
+        android:textColor="@color/text_muted"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="18dp" />
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilSearchPost"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="Tìm bài viết, người đăng..."
         app:boxBackgroundMode="outline"
-        app:startIconDrawable="@android:drawable/ic_menu_search">
+        app:boxCornerRadiusTopStart="14dp"
+        app:boxCornerRadiusTopEnd="14dp"
+        app:boxCornerRadiusBottomStart="14dp"
+        app:boxCornerRadiusBottomEnd="14dp"
+        app:boxStrokeColor="@color/primary"
+        app:startIconDrawable="@android:drawable/ic_menu_search"
+        app:startIconTint="@color/text_muted">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/edtSearchPost"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:singleLine="true"
-            android:imeOptions="actionSearch" />
+            android:imeOptions="actionSearch"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Thống kê -->
     <TextView
         android:id="@+id/tvPostSummary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Danh sách bài viết"
-        android:textColor="#64748B"
-        android:textSize="14sp"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="8dp" />
+        android:text="DANH SÁCH BÀI VIẾT"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.04"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="10dp" />
 
-    <!-- Loading -->
     <ProgressBar
         android:id="@+id/progressPosts"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
         android:layout_gravity="center"
+        android:indeterminateTint="@color/primary"
         android:visibility="gone" />
 
-    <!-- Trạng thái rỗng -->
     <TextView
         android:id="@+id/tvEmptyPosts"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Không có bài viết nào"
-        android:textSize="15sp"
-        android:textColor="#64748B"
+        android:textSize="14sp"
+        android:textColor="@color/text_muted"
         android:gravity="center"
-        android:padding="24dp"
+        android:padding="28dp"
         android:visibility="gone" />
 
-    <!-- Danh sách bài viết -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvAdminPosts"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="8dp" />
+        android:paddingBottom="10dp" />
 
 </LinearLayout>

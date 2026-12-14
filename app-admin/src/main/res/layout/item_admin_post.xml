@@ -5,15 +5,15 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardCornerRadius="12dp"
+    app:cardCornerRadius="16dp"
     app:cardElevation="2dp"
-    app:cardBackgroundColor="@android:color/white">
+    app:cardBackgroundColor="@color/surface_card">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="16dp">
 
         <!-- Người đăng -->
         <TextView
@@ -21,9 +21,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Tên người đăng"
-            android:textColor="#1F2937"
+            android:textColor="@color/text_primary"
             android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <TextView
             android:id="@+id/tvPostEmail"
@@ -31,8 +33,10 @@
             android:layout_height="wrap_content"
             android:text="email@example.com"
             android:textSize="12sp"
-            android:textColor="#64748B"
-            android:layout_marginTop="2dp" />
+            android:textColor="@color/text_muted"
+            android:layout_marginTop="3dp"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <!-- Tiêu đề bài viết -->
         <TextView
@@ -40,10 +44,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Tiêu đề bài viết"
-            android:textColor="#111827"
+            android:textColor="@color/text_primary"
             android:textSize="17sp"
             android:textStyle="bold"
-            android:layout_marginTop="12dp" />
+            android:layout_marginTop="14dp" />
 
         <!-- Nội dung -->
         <TextView
@@ -51,11 +55,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Nội dung bài viết"
-            android:textColor="#4B5563"
+            android:textColor="@color/text_secondary"
             android:textSize="14sp"
+            android:lineSpacingExtra="3dp"
             android:maxLines="3"
             android:ellipsize="end"
-            android:layout_marginTop="6dp" />
+            android:layout_marginTop="7dp" />
 
         <!-- Môn học -->
         <TextView
@@ -63,9 +68,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Môn học: Lập trình Android"
-            android:textColor="#2563EB"
+            android:textColor="@color/primary"
             android:textSize="12sp"
-            android:layout_marginTop="8dp" />
+            android:textStyle="bold"
+            android:background="@color/primary_container"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp"
+            android:layout_marginTop="12dp" />
 
         <!-- Ngày đăng -->
         <TextView
@@ -73,9 +82,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Ngày đăng"
-            android:textColor="#9CA3AF"
+            android:textColor="@color/text_muted"
             android:textSize="12sp"
-            android:layout_marginTop="4dp" />
+            android:layout_marginTop="9dp" />
 
         <!-- Thống kê -->
         <TextView
@@ -83,9 +92,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="0 bình luận  •  0 lượt thích  •  0 tệp"
-            android:textColor="#6B7280"
+            android:textColor="@color/text_secondary"
             android:textSize="12sp"
-            android:layout_marginTop="10dp" />
+            android:background="@color/surface_variant"
+            android:padding="10dp"
+            android:layout_marginTop="12dp" />
 
         <!-- Nút thao tác -->
         <LinearLayout
@@ -93,7 +104,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="end"
-            android:layout_marginTop="12dp">
+            android:layout_marginTop="14dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPostDetail"
@@ -101,9 +112,11 @@
                 android:layout_height="40dp"
                 android:text="Chi tiết"
                 android:textSize="12sp"
-                android:textColor="#2563EB"
-                app:cornerRadius="8dp"
-                app:backgroundTint="#E8F0FE" />
+                android:textStyle="bold"
+                android:textColor="@color/primary"
+                app:cornerRadius="10dp"
+                app:backgroundTint="@color/primary_container"
+                app:elevation="0dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDeletePost"
@@ -112,9 +125,11 @@
                 android:layout_marginStart="8dp"
                 android:text="Xóa"
                 android:textSize="12sp"
-                android:textColor="@android:color/white"
-                app:cornerRadius="8dp"
-                app:backgroundTint="#DC2626" />
+                android:textStyle="bold"
+                android:textColor="@color/on_primary"
+                app:cornerRadius="10dp"
+                app:backgroundTint="@color/error"
+                app:elevation="0dp" />
 
         </LinearLayout>
 

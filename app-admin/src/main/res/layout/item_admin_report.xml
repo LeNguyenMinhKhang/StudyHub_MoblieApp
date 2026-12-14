@@ -4,8 +4,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    app:cardCornerRadius="14dp"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/surface_card"
+    app:cardCornerRadius="16dp"
     app:cardElevation="1dp"
     app:strokeColor="@color/border_subtle"
     app:strokeWidth="1dp">
@@ -14,8 +15,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="16dp">
 
+        <!-- Report type and status -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -36,58 +38,109 @@
                 android:id="@+id/tvReportStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_input_field"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
+                android:background="@color/warning_container"
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="6dp"
                 android:text="Chờ xử lý"
-                android:textColor="@color/error"
+                android:textColor="@color/warning"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvReportReporter"
+        <!-- Reporter -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Người báo cáo: username"
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Người báo cáo"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvReportReporter"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="username"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:background="@color/divider" />
+
+        <!-- Target content -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="NỘI DUNG BỊ BÁO CÁO"
             android:textColor="@color/text_muted"
-            android:textSize="13sp" />
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.05" />
 
         <TextView
             android:id="@+id/tvReportTarget"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="7dp"
             android:maxLines="3"
             android:ellipsize="end"
             android:text="Nội dung bị báo cáo"
             android:textColor="@color/text_primary"
-            android:textSize="14sp" />
+            android:textSize="14sp"
+            android:lineSpacingExtra="3dp" />
+
+        <!-- Reason -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="LÝ DO BÁO CÁO"
+            android:textColor="@color/text_muted"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.05" />
 
         <TextView
             android:id="@+id/tvReportReason"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:text="Lý do báo cáo"
-            android:textColor="@color/text_muted"
-            android:textSize="13sp" />
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:lineSpacingExtra="3dp" />
 
+        <!-- Date -->
         <TextView
             android:id="@+id/tvReportDate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="12dp"
             android:text="Thời gian"
             android:textColor="@color/text_muted"
             android:textSize="11sp" />
 
+        <!-- Actions -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:gravity="end"
             android:orientation="horizontal">
 
@@ -98,7 +151,10 @@
                 android:layout_height="42dp"
                 android:text="Chi tiết"
                 android:textAllCaps="false"
-                android:textSize="12sp" />
+                android:textColor="@color/primary"
+                android:textSize="12sp"
+                app:cornerRadius="10dp"
+                app:strokeColor="@color/border_subtle" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnResolveReport"
@@ -107,7 +163,10 @@
                 android:layout_marginStart="8dp"
                 android:text="Đã xử lý"
                 android:textAllCaps="false"
-                android:textSize="12sp" />
+                android:textColor="@color/on_primary"
+                android:textSize="12sp"
+                android:backgroundTint="@color/primary"
+                app:cornerRadius="10dp" />
 
         </LinearLayout>
 

@@ -2,18 +2,20 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="12dp"
     android:background="@drawable/bg_input_field"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:padding="14dp">
+    android:padding="14dp"
+    android:minHeight="112dp">
 
     <!-- Avatar -->
     <ImageView
         android:id="@+id/ivUserAvatar"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
         android:background="@drawable/bg_input_field"
+        android:padding="2dp"
         android:scaleType="centerCrop"
         android:src="@drawable/ic_group" />
 
@@ -34,7 +36,8 @@
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <TextView
             android:id="@+id/tvUserUsername"
@@ -42,9 +45,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="@username"
-            android:textColor="@color/text_muted"
-            android:textSize="13sp"
-            android:maxLines="1" />
+            android:textColor="@color/primary"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <TextView
             android:id="@+id/tvUserEmail"
@@ -54,13 +58,14 @@
             android:text="email@example.com"
             android:textColor="@color/text_muted"
             android:textSize="12sp"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <!-- Role and status -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="9dp"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
@@ -69,10 +74,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_input_field"
-                android:paddingHorizontal="8dp"
+                android:paddingHorizontal="9dp"
                 android:paddingVertical="4dp"
                 android:text="USER"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/primary"
                 android:textSize="10sp"
                 android:textStyle="bold" />
 
@@ -80,10 +85,11 @@
                 android:id="@+id/tvUserStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="9dp"
                 android:text="Hoạt động"
-                android:textColor="@color/text_muted"
-                android:textSize="11sp" />
+                android:textColor="@color/success"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
@@ -101,24 +107,30 @@
         <Button
             android:id="@+id/btnBanUser"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_height="36dp"
             android:minWidth="0dp"
             android:minHeight="0dp"
             android:paddingHorizontal="10dp"
+            android:backgroundTint="@color/error"
             android:text="BAN"
-            android:textSize="11sp"
+            android:textColor="@color/on_primary"
+            android:textSize="10sp"
+            android:textStyle="bold"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btnUnbanUser"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:layout_marginTop="4dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="5dp"
             android:minWidth="0dp"
             android:minHeight="0dp"
             android:paddingHorizontal="10dp"
+            android:backgroundTint="@color/secondary"
             android:text="UNBAN"
-            android:textSize="11sp"
+            android:textColor="@color/on_secondary"
+            android:textSize="10sp"
+            android:textStyle="bold"
             android:visibility="gone" />
 
     </LinearLayout>

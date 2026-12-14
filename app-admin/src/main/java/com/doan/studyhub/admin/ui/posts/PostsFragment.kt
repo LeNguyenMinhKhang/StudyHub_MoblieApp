@@ -1,5 +1,7 @@
 package com.doan.studyhub.admin.ui.posts
 
+import android.widget.TextView
+import com.doan.studyhub.admin.R
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -204,8 +206,7 @@ class PostsFragment : Fragment() {
             }
     }
 
-    // Hiển thị chi tiết bài viết
-    // Hiển thị chi tiết bài viết (lấy dữ liệu đầy đủ từ RPC)
+    // Hiển thị chi tiết bài viết bằng giao diện riêng
     private fun showPostDetail(post: AdminPost) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -222,16 +223,16 @@ class PostsFragment : Fragment() {
                     return@launch
                 }
 
-                val postData = detail["post"]?.let {
-                    it as? kotlinx.serialization.json.JsonObject
-                }
-
+                val postData = detail["post"] as? kotlinx.serialization.json.JsonObject
                 val author = detail["author"] as? kotlinx.serialization.json.JsonObject
                 val subject = detail["subject"] as? kotlinx.serialization.json.JsonObject
                 val files = detail["files"] as? kotlinx.serialization.json.JsonArray
                 val comments = detail["comments"] as? kotlinx.serialization.json.JsonArray
 
-                fun value(obj: kotlinx.serialization.json.JsonObject?, key: String): String {
+                fun value(
+                    obj: kotlinx.serialization.json.JsonObject?,
+                    key: String
+                ): String {
                     return obj?.get(key)
                         ?.let { element ->
                             if (element is kotlinx.serialization.json.JsonNull) null
@@ -239,72 +240,122 @@ class PostsFragment : Fragment() {
                         } ?: "Không có"
                 }
 
-                val authorName = author?.let {
-                    value(it, "display_name").takeIf { name -> name != "Không có" }
+                val displayAuthor = author?.let {
+                    value(it, "display_name")
+                        .takeIf { name -> name != "Không có" }
                         ?: value(it, "username")
                 } ?: (post.authorDisplayName ?: post.authorUsername ?: "Không rõ")
 
-                val message = buildString {
-                    appendLine("THÔNG TIN BÀI VIẾT")
-                    appendLine("━━━━━━━━━━━━━━━━━━━━")
-                    appendLine("Tác giả: $authorName")
-                    appendLine("Username: ${value(author, "username")}")
-                    appendLine("Email: ${value(author, "email")}")
-                    appendLine("Môn học: ${value(subject, "name").takeIf { it != "Không có" } ?: (post.subjectName ?: "Không phân loại")}")
-                    appendLine("Loại bài: ${value(postData, "type")}")
-                    appendLine("Ngày đăng: ${value(postData, "created_at").takeIf { it != "Không có" } ?: post.createdAt}")
-                    appendLine()
-                    appendLine("TIÊU ĐỀ")
-                    appendLine(post.title)
-                    appendLine()
-                    appendLine("NỘI DUNG")
-                    appendLine(post.content ?: "Không có nội dung")
-                    appendLine()
-                    appendLine("THỐNG KÊ")
-                    appendLine("• Lượt thích: ${detail["like_count"] ?: post.likeCount}")
-                    appendLine("• Bình luận: ${detail["comment_count"] ?: post.commentCount}")
-                    appendLine("• Tệp đính kèm: ${files?.size ?: post.fileCount}")
-                    appendLine()
+                val displaySubject = value(subject, "name")
+                    .takeIf { it != "Không có" }
+                    ?: (post.subjectName ?: "Không phân loại")
 
-                    appendLine("TỆP ĐÍNH KÈM (${files?.size ?: 0})")
-                    appendLine("━━━━━━━━━━━━━━━━━━━━")
+                val displayType = value(postData, "type")
+                val displayDate = value(postData, "created_at")
+                    .takeIf { it != "Không có" }
+                    ?: post.createdAt
 
+                val likeCount = detail["like_count"] ?: post.likeCount
+                val commentCount = detail["comment_count"] ?: post.commentCount
+                val fileCount = files?.size ?: post.fileCount
+
+                // Nội dung tệp đính kèm
+                val filesText = buildString {
                     if (files.isNullOrEmpty()) {
-                        appendLine("Không có tệp đính kèm")
+                        append("Không có tệp đính kèm")
                     } else {
                         files.forEachIndexed { index, file ->
-                            val fileObj = file as? kotlinx.serialization.json.JsonObject
-                            appendLine("${index + 1}. ${value(fileObj, "file_name")}")
-                            appendLine("   Loại: ${value(fileObj, "file_type")}")
-                            appendLine("   URL: ${value(fileObj, "file_url")}")
-                            appendLine()
-                        }
-                    }
+                            val fileObj =
+                                file as? kotlinx.serialization.json.JsonObject
 
-                    appendLine("BÌNH LUẬN (${comments?.size ?: 0})")
-                    appendLine("━━━━━━━━━━━━━━━━━━━━")
+                            append("${index + 1}. ${value(fileObj, "file_name")}\n")
+                            append("Loại: ${value(fileObj, "file_type")}\n")
+                            append("URL: ${value(fileObj, "file_url")}")
 
-                    if (comments.isNullOrEmpty()) {
-                        appendLine("Chưa có bình luận")
-                    } else {
-                        comments.take(30).forEachIndexed { index, comment ->
-                            val commentObj = comment as? kotlinx.serialization.json.JsonObject
-                            appendLine("${index + 1}. ${value(commentObj, "author_display_name").takeIf { it != "Không có" } ?: value(commentObj, "author_username")}")
-                            appendLine("   ${value(commentObj, "content")}")
-                            appendLine("   Reaction: ${value(commentObj, "reaction_count")}")
-                            appendLine("   Ngày: ${value(commentObj, "created_at")}")
-                            appendLine()
-                        }
-
-                        if (comments.size > 30) {
-                            appendLine("... và ${comments.size - 30} bình luận khác")
+                            if (index < files.lastIndex) {
+                                append("\n\n")
+                            }
                         }
                     }
                 }
 
+                // Nội dung bình luận
+                val commentsText = buildString {
+                    if (comments.isNullOrEmpty()) {
+                        append("Chưa có bình luận")
+                    } else {
+                        comments.take(30).forEachIndexed { index, comment ->
+                            val commentObj =
+                                comment as? kotlinx.serialization.json.JsonObject
+
+                            val commentAuthor =
+                                value(commentObj, "author_display_name")
+                                    .takeIf { it != "Không có" }
+                                    ?: value(commentObj, "author_username")
+
+                            append("${index + 1}. $commentAuthor\n")
+                            append("${value(commentObj, "content")}\n")
+                            append("Lượt cảm xúc: ${value(commentObj, "reaction_count")}\n")
+                            append("Ngày: ${value(commentObj, "created_at")}")
+
+                            if (index < minOf(comments.size, 30) - 1) {
+                                append("\n\n")
+                            }
+                        }
+
+                        if (comments.size > 30) {
+                            append("\n\n... và ${comments.size - 30} bình luận khác")
+                        }
+                    }
+                }
+
+                // Tạo giao diện chi tiết từ XML
+                val detailView = LayoutInflater.from(requireContext())
+                    .inflate(
+                        R.layout.dialog_admin_post_detail,
+                        null
+                    )
+
+                detailView.findViewById<TextView>(R.id.tvDetailAuthor).text =
+                    displayAuthor
+
+                detailView.findViewById<TextView>(R.id.tvDetailUsername).text =
+                    "@${value(author, "username")}"
+
+                detailView.findViewById<TextView>(R.id.tvDetailEmail).text =
+                    value(author, "email")
+
+                detailView.findViewById<TextView>(R.id.tvDetailSubject).text =
+                    displaySubject
+
+                detailView.findViewById<TextView>(R.id.tvDetailTitle).text =
+                    post.title.ifBlank { "(Không có tiêu đề)" }
+
+                detailView.findViewById<TextView>(R.id.tvDetailTypeDate).text =
+                    "Loại bài: $displayType  •  Ngày đăng: $displayDate"
+
+                detailView.findViewById<TextView>(R.id.tvDetailContent).text =
+                    post.content?.takeIf { it.isNotBlank() }
+                        ?: "Không có nội dung"
+
+                detailView.findViewById<TextView>(R.id.tvDetailLikes).text =
+                    "$likeCount lượt thích"
+
+                detailView.findViewById<TextView>(R.id.tvDetailCommentsCount).text =
+                    "$commentCount bình luận"
+
+                detailView.findViewById<TextView>(R.id.tvDetailFilesCount).text =
+                    "$fileCount tệp"
+
+                detailView.findViewById<TextView>(R.id.tvDetailFiles).text =
+                    filesText
+
+                detailView.findViewById<TextView>(R.id.tvDetailComments).text =
+                    commentsText
+
                 AlertDialog.Builder(requireContext())
                     .setTitle("Chi tiết bài viết")
-                    .setMessage(message)
+                    .setView(detailView)
                     .setPositiveButton("Đóng", null)
                     .show()
 

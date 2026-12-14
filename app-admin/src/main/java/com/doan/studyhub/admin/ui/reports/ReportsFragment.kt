@@ -1,6 +1,8 @@
 
 package com.doan.studyhub.admin.ui.reports
 
+import android.widget.TextView
+import com.doan.studyhub.admin.R
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -192,6 +194,7 @@ class ReportsFragment : Fragment() {
             }
     }
 
+
     private fun showReportDetail(report: Report) {
         val typeLabel = when (report.targetType) {
             "post" -> "Bài viết"
@@ -216,30 +219,54 @@ class ReportsFragment : Fragment() {
             if (report.status == "pending") "Chờ xử lý"
             else "Đã xử lý"
 
-        val message = """
-            Loại báo cáo: $typeLabel
+        val dialogView = layoutInflater.inflate(
+            R.layout.dialog_admin_report_detail,
+            null
+        )
 
-            Người gửi: $reporter
+        dialogView.findViewById<TextView>(R.id.tvReportDetailType).text =
+            "Loại báo cáo: $typeLabel"
 
-            Người bị báo cáo: $targetOwner
+        dialogView.findViewById<TextView>(R.id.tvReportDetailStatus).apply {
+            text = status
+            if (report.status == "pending") {
+                setTextColor(
+                    androidx.core.content.ContextCompat.getColor(
+                        requireContext(),
+                        R.color.warning
+                    )
+                )
+            } else {
+                setTextColor(
+                    androidx.core.content.ContextCompat.getColor(
+                        requireContext(),
+                        R.color.success
+                    )
+                )
+            }
+        }
 
-            Nội dung:
-            ${report.targetPreview ?: "Không có nội dung xem trước"}
+        dialogView.findViewById<TextView>(R.id.tvReportDetailReporter).text =
+            reporter
 
-            Lý do:
-            ${report.reason}
+        dialogView.findViewById<TextView>(R.id.tvReportDetailTargetOwner).text =
+            targetOwner
 
-            Thời gian: ${report.createdAt.replace("T", " ").take(16)}
+        dialogView.findViewById<TextView>(R.id.tvReportDetailTarget).text =
+            report.targetPreview ?: "Không có nội dung xem trước"
 
-            Trạng thái: $status
-        """.trimIndent()
+        dialogView.findViewById<TextView>(R.id.tvReportDetailReason).text =
+            report.reason
+
+        dialogView.findViewById<TextView>(R.id.tvReportDetailDate).text =
+            report.createdAt.replace("T", " ").take(16)
 
         AlertDialog.Builder(requireContext())
-            .setTitle("Chi tiết báo cáo")
-            .setMessage(message)
+            .setView(dialogView)
             .setPositiveButton("Đóng", null)
             .show()
     }
+
 
     private fun showResolveConfirmation(report: Report) {
         AlertDialog.Builder(requireContext())
