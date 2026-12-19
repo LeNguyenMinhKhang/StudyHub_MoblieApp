@@ -59,13 +59,14 @@
             android:layout_height="wrap_content"
             android:background="@drawable/bg_message_bubble_received"
             android:orientation="vertical"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="8dp">
+            android:paddingHorizontal="13dp"
+            android:paddingVertical="9dp">
 
             <TextView
                 android:id="@+id/tvMessage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:lineSpacingExtra="2dp"
                 android:maxWidth="252dp"
                 android:textColor="@color/text_primary"
                 android:textColorLink="@color/primary"
@@ -133,9 +134,11 @@
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/ivMessageImage"
-                android:layout_width="220dp"
-                android:layout_height="220dp"
+                android:layout_width="228dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:adjustViewBounds="true"
+                android:maxHeight="280dp"
                 android:scaleType="centerCrop"
                 android:visibility="gone"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"

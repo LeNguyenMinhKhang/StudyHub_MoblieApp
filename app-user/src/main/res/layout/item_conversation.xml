@@ -4,14 +4,17 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:paddingHorizontal="16dp"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="3dp"
+    android:background="@drawable/bg_loading_card"
+    android:foreground="?attr/selectableItemBackground"
+    android:paddingHorizontal="14dp"
     android:paddingVertical="12dp">
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/ivAvatar"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
         android:scaleType="centerCrop"
         android:src="@drawable/ic_person"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -65,7 +68,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="14dp"
         android:layout_marginTop="4dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginEnd="10dp"
         android:ellipsize="end"
         android:maxLines="1"
         android:textColor="@color/text_secondary"
@@ -78,8 +81,10 @@
 
     <TextView
         android:id="@+id/tvUnreadBadge"
-        android:layout_width="22dp"
+        android:layout_width="wrap_content"
         android:layout_height="22dp"
+        android:minWidth="22dp"
+        android:paddingHorizontal="6dp"
         android:background="@drawable/bg_badge_unread"
         android:gravity="center"
         android:textColor="@android:color/white"
@@ -92,14 +97,4 @@
         tools:text="3"
         tools:visibility="visible" />
 
-    <View
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:layout_marginTop="12dp"
-        android:background="@color/divider"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/tvDisplayName" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>
-

@@ -580,10 +580,20 @@ class PostCreateFragment : Fragment() {
     private fun renderHashtagChips() {
         binding.chipGroupCreateHashtags.removeAllViews()
         val context = requireContext()
+        val density = resources.displayMetrics.density
         hashtagsList.forEach { tag ->
             val chip = com.google.android.material.chip.Chip(context).apply {
                 text = "#$tag"
+                textSize = 12f
                 isCloseIconVisible = true
+                setEnsureMinTouchTargetSize(false)
+                chipMinHeight = 30f * density
+                chipCornerRadius = 50f * density
+                chipStrokeWidth = 1f * density
+                setChipStrokeColorResource(R.color.border_subtle)
+                setChipBackgroundColorResource(R.color.primary_container)
+                setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.primary))
+                setCloseIconTintResource(R.color.primary)
                 setOnCloseIconClickListener {
                     hashtagsList.remove(tag)
                     renderHashtagChips()

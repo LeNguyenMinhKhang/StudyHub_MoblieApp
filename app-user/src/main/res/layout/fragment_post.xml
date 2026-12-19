@@ -6,21 +6,29 @@
     android:background="@color/background_light"
     android:orientation="vertical">
 
-    <!-- Header -->
+    <!-- Elevated White Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/surface_light"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
         android:paddingTop="16dp"
-        android:paddingBottom="12dp">
+        android:paddingBottom="14dp">
 
-        <ImageView
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:src="@drawable/ic_bookmark_filled"
-            app:tint="@color/primary" />
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_empty_state_circle">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_bookmark_filled"
+                app:tint="@color/primary" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -33,7 +41,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Bài viết đã lưu"
-                android:textColor="@color/primary"
+                android:textColor="@color/primary_dark"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -43,7 +51,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Danh sách bài viết bạn đã đánh dấu"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/text_muted"
                 android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
@@ -79,6 +87,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:indeterminateTint="@color/primary"
             android:visibility="gone" />
 
         <!-- Empty State View -->
@@ -92,11 +101,18 @@
             android:paddingHorizontal="32dp"
             android:visibility="gone">
 
-            <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:src="@drawable/ic_bookmark_outline"
-                app:tint="@color/text_muted" />
+            <FrameLayout
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                android:background="@drawable/bg_empty_state_circle">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_bookmark_outline"
+                    app:tint="@color/primary" />
+            </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -112,7 +128,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="Khi thấy bài viết hữu ích, hãy nhấn nút 'Lưu' để xem lại tại đây nhé!"
+                android:lineSpacingExtra="2dp"
+                android:text="Khi thấy bài viết hữu ích, hãy nhấn nút 'Lưu' để xem lại nhanh tại đây nhé!"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -132,17 +149,20 @@
                 android:id="@+id/tvSavedPostsErrorMessage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:gravity="center"
                 android:text="Không thể tải bài viết đã lưu."
                 android:textColor="@color/error"
                 android:textSize="15sp" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRetrySavedPosts"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Thử lại" />
+                android:text="Thử lại"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/border_subtle" />
         </LinearLayout>
     </FrameLayout>
 </LinearLayout>
