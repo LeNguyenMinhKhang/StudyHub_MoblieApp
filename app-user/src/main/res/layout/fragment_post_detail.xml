@@ -172,7 +172,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginHorizontal="4dp"
-                                        android:text="·"
+                                        android:text="┬╖"
                                         android:textColor="@color/text_muted"
                                         android:textSize="12sp" />
 
@@ -196,6 +196,18 @@
                                 android:textColor="@color/primary"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
+                            <ImageButton
+                                android:id="@+id/btnReportPostDetail"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="4dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="Báo cáo bài viết"
+                                android:padding="10dp"
+                                android:scaleType="centerInside"
+                                android:src="@drawable/ic_settings"
+                                android:visibility="gone"
+                                app:tint="@color/text_secondary" />
                         </LinearLayout>
 
                         <!-- Subject Tag -->
@@ -313,7 +325,7 @@
                                 android:background="@drawable/bg_chat_search_bar"
                                 android:gravity="center"
                                 android:paddingHorizontal="16dp"
-                                android:text="👍 Thích"
+                                android:text="≡ƒæì Th├¡ch"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />

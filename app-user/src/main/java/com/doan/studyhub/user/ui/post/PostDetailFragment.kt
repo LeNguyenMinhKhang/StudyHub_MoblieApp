@@ -412,6 +412,18 @@ class PostDetailFragment : Fragment() {
             binding.btnEditPostDetail.isVisible = isOwner
             binding.btnDeletePostDetail.isVisible = isOwner
 
+            // Chỉ hiển thị nút báo cáo với người không phải chủ bài viết.
+            binding.btnReportPostDetail.isVisible = !isOwner
+
+            binding.btnReportPostDetail.setOnClickListener {
+                ReportDialogHelper.show(
+                    fragment = this@PostDetailFragment,
+                    targetType = "post",
+                    targetId = post.id ?: postId,
+                    title = "Báo cáo bài viết"
+                )
+            }
+
             binding.btnEditPostDetail.setOnClickListener {
                 parentFragmentManager.beginTransaction()
                     .replace(

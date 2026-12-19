@@ -5,14 +5,14 @@
     android:layout_height="match_parent"
     android:background="@color/background_light"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="18dp">
 
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Quản lý báo cáo vi phạm"
+        android:text="Quản lý báo cáo"
         android:textColor="@color/text_primary"
-        android:textSize="22sp"
+        android:textSize="24sp"
         android:textStyle="bold" />
 
     <TextView
@@ -23,24 +23,58 @@
         android:textColor="@color/text_muted"
         android:textSize="13sp" />
 
-    <TextView
-        android:id="@+id/tvReportSummary"
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Tổng: 0  |  Chờ xử lý: 0  |  Đã xử lý: 0"
-        android:textColor="@color/text_primary"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="18dp"
+        app:cardBackgroundColor="@color/surface_card"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="1dp"
+        app:strokeColor="@color/border_subtle"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="TỔNG QUAN BÁO CÁO"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.04" />
+
+            <TextView
+                android:id="@+id/tvReportSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:text="Tổng: 0  |  Chờ xử lý: 0  |  Đã xử lý: 0"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabReportStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="14dp"
+        android:background="@android:color/transparent"
         app:tabGravity="fill"
         app:tabMode="fixed"
-        app:tabIndicatorFullWidth="false" />
+        app:tabIndicatorColor="@color/primary"
+        app:tabIndicatorHeight="3dp"
+        app:tabIndicatorFullWidth="false"
+        app:tabSelectedTextColor="@color/primary"
+        app:tabTextColor="@color/text_muted" />
 
     <ProgressBar
         android:id="@+id/pbReportsLoading"
@@ -48,6 +82,7 @@
         android:layout_height="36dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginVertical="12dp"
+        android:indeterminateTint="@color/primary"
         android:visibility="gone" />
 
     <TextView
@@ -55,7 +90,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:padding="12dp"
+        android:padding="14dp"
         android:textColor="@color/error"
         android:textSize="14sp"
         android:visibility="gone" />
@@ -65,7 +100,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:padding="28dp"
+        android:padding="32dp"
         android:text="Không có báo cáo nào"
         android:textColor="@color/text_muted"
         android:textSize="14sp"
