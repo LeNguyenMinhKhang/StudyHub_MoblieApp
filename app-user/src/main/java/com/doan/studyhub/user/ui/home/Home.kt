@@ -27,6 +27,7 @@ import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.HomeBinding
 import com.doan.studyhub.user.ui.auth.AuthViewModel
 import com.doan.studyhub.user.ui.chat.Chat
+import com.doan.studyhub.user.ui.chat.ChatDeepLink
 import com.doan.studyhub.user.ui.feed.Feed
 import com.doan.studyhub.user.ui.friend.Friend
 import com.doan.studyhub.user.ui.group.Group
@@ -214,6 +215,15 @@ class Home : Fragment() {
     private fun observeState() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    // A tapped message notification: open that conversation on top of the current screen.
+                    ChatDeepLink.pending.collect { target ->
+                        if (target != null) {
+                            ChatDeepLink.consume(target)
+                            openDetail(target.toFragment())
+                        }
+                    }
+                }
                 launch {
                     auth.uiState.collect { state ->
                         val profile = state.profile

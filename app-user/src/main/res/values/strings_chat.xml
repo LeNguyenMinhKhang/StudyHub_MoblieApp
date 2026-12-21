@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="chat_notification_channel">Tin nhắn</string>
+    <string name="chat_notification_channel_desc">Thông báo khi có tin nhắn mới trong các cuộc trò chuyện</string>
     <string name="chat_default_title">Trò chuyện</string>
     <string name="chat_peer_subtitle">Thành viên StudyHub</string>
     <string name="chat_members_count">%1$d thành viên</string>
