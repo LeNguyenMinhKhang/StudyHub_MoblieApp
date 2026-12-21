@@ -1,11 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="group_title">Nhóm học tập</string>
+    <string name="group_header_subtitle">Thảo luận, gọi nhóm &amp; chia sẻ tài liệu</string>
+    <string name="group_members_header_subtitle">Quản lý thành viên &amp; lời mời tham gia</string>
     <string name="group_section">Danh sách nhóm</string>
     <string name="group_mine">Nhóm của tôi</string>
     <string name="group_incoming">Lời mời nhận được</string>
     <string name="group_pending">Lời mời đang chờ</string>
     <string name="group_friends">Mời bạn bè</string>
+    <string name="group_hint_groups">Chạm vào thẻ nhóm để mở phòng chat, gọi nhóm và thư viện tài liệu.</string>
+    <string name="group_hint_incoming">Nhấn Chấp nhận để vào nhóm ngay, hoặc Từ chối để bỏ qua lời mời.</string>
+    <string name="group_hint_members">Danh sách người đang trong nhóm. Trưởng nhóm có thể chuyển quyền hoặc xóa thành viên.</string>
+    <string name="group_hint_pending">Các lời mời đã gửi và đang chờ bạn bè phản hồi.</string>
+    <string name="group_hint_friends">Chọn bạn bè bên dưới để mời cùng tham gia nhóm học tập.</string>
+    <string name="group_member_count">%1$d thành viên</string>
+    <string name="group_inviter">Người mời: %1$s</string>
+    <string name="group_pending_badge">Đang chờ phản hồi</string>
+    <string name="group_card_hint_open">Chat · Gọi nhóm · Tài liệu</string>
+    <string name="group_card_hint_invite">Chưa tham gia nhóm</string>
+    <string name="group_card_hint_pending">Đã gửi lời mời</string>
+    <string name="group_empty_groups_title">Chưa có nhóm học tập nào</string>
+    <string name="group_empty_groups_desc">Tạo nhóm mới để học cùng bạn bè, nhắn tin, gọi video và chia sẻ tài liệu môn học.</string>
+    <string name="group_empty_incoming_title">Không có lời mời nào</string>
+    <string name="group_empty_incoming_desc">Khi bạn bè mời bạn vào nhóm học tập, lời mời sẽ xuất hiện tại đây.</string>
+    <string name="group_empty_members_title">Chưa có thành viên</string>
+    <string name="group_empty_members_desc">Hãy mời thêm bạn bè vào nhóm để bắt đầu học tập cùng nhau.</string>
+    <string name="group_empty_pending_title">Không có lời mời đang chờ</string>
+    <string name="group_empty_pending_desc">Hiện chưa có lời mời nào đang chờ bạn bè phản hồi.</string>
+    <string name="group_empty_friends_title">Không còn bạn bè nào để mời</string>
+    <string name="group_empty_friends_desc">Bạn bè của bạn đều đã ở trong nhóm hoặc đã được gửi lời mời.</string>
     <string name="group_create">Tạo nhóm</string>
     <string name="group_name">Tên nhóm (1–100 ký tự)</string>
     <string name="group_description">Mô tả (không bắt buộc, tối đa 1.000 ký tự)</string>
