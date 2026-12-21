@@ -15,8 +15,11 @@ import com.doan.studyhub.core.data.model.MessageSender
 import com.doan.studyhub.core.data.model.PeerPresence
 import com.doan.studyhub.core.data.remote.ChatRemoteDataSource
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 open class ChatRepository(
@@ -26,6 +29,15 @@ open class ChatRepository(
     open fun getCurrentUserId(): String? {
         return SupabaseClient.client.auth.currentUserOrNull()?.id
     }
+
+    /** Emits true while a user session is active; used to start/stop app-wide message listening. */
+    open fun observeSignedIn(): Flow<Boolean> =
+        SupabaseClient.client.auth.sessionStatus
+            .map { it is SessionStatus.Authenticated }
+            .distinctUntilChanged()
+
+    /** Messages arriving in the user's conversations, including their own (callers filter). */
+    open fun observeIncomingMessages(): Flow<ChatMessage> = remoteDataSource.observeIncomingMessages()
 
     open suspend fun getConversations(): ApiResponse<List<ConversationSummary>> = withContext(Dispatchers.IO) {
         api.execute(Operation.CHAT_LIST) {

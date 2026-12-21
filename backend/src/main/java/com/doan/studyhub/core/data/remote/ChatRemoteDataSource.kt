@@ -208,6 +208,23 @@ open class ChatRemoteDataSource(
         }
     }
 
+    /**
+     * Every message inserted into a conversation the signed-in user can read. Realtime applies the
+     * table's RLS, so no client-side filter is needed; callers still skip their own messages.
+     */
+    open fun observeIncomingMessages(): Flow<ChatMessage> = flow {
+        val channel = realtime.channel("incoming_messages:${System.nanoTime()}")
+        val changeFlow = channel.postgresChangeFlow<PostgresAction.Insert>(schema = "public") {
+            table = "messages"
+        }
+        channel.subscribe()
+        try {
+            changeFlow.collect { emit(it.decodeRecord<ChatMessage>()) }
+        } finally {
+            withContext(NonCancellable) { runCatching { realtime.removeChannel(channel) } }
+        }
+    }
+
     open fun observePeerPresence(peerUserId: String): Flow<PeerPresence> = channelFlow {
         val channel = realtime.channel("presence:$peerUserId:${System.nanoTime()}")
         try {
