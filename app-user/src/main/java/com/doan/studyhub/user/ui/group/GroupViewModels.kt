@@ -17,7 +17,19 @@ private fun ErrorType.revokesGroupAccess() = this in setOf(
     ErrorType.GROUP_UNAVAILABLE, ErrorType.UNAUTHENTICATED,
     ErrorType.GROUP_ACCOUNT_UNAVAILABLE, ErrorType.ACCOUNT_BANNED
 )
-data class GroupRow(val id: String, val title: String, val subtitle: String, val actions: List<GroupAction>)
+data class GroupRow(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val actions: List<GroupAction>,
+    val subjectName: String? = null,
+    val memberCount: Int? = null,
+    val role: GroupRole? = null,
+    val description: String? = null,
+    val inviterName: String? = null,
+    val username: String? = null,
+    val avatarUrl: String? = null
+)
 data class GroupBrowseState(
     val section: GroupSection = GroupSection.GROUPS,
     val rows: List<GroupRow> = emptyList(),
@@ -107,7 +119,18 @@ open class GroupBrowserViewModel @JvmOverloads constructor(
                     is ApiResponse.Success -> {
                         if (!valid(request)) return@launch
                         cursor = result.data.nextCursor; more = cursor != null
-                        rows = result.data.items.map { GroupRow(it.id, it.name, it.subject?.name.orEmpty(), listOf(GroupAction.OPEN)) }
+                        rows = result.data.items.map {
+                            GroupRow(
+                                id = it.id,
+                                title = it.name,
+                                subtitle = it.subject?.name.orEmpty(),
+                                actions = listOf(GroupAction.OPEN),
+                                subjectName = it.subject?.name,
+                                memberCount = it.memberCount,
+                                role = it.role,
+                                description = it.description
+                            )
+                        }
                     }
                 }
                 GroupSection.INCOMING -> when (val result = groups.incoming(cursor)) {
@@ -115,8 +138,18 @@ open class GroupBrowserViewModel @JvmOverloads constructor(
                     is ApiResponse.Success -> {
                         if (!valid(request)) return@launch
                         cursor = result.data.nextCursor; more = cursor != null
-                        rows = result.data.items.map { GroupRow(it.id, it.groupName,
-                            listOfNotNull(it.subject?.name, it.description, it.inviter.displayName).joinToString("\n"), listOf(GroupAction.ACCEPT, GroupAction.DECLINE)) }
+                        rows = result.data.items.map {
+                            GroupRow(
+                                id = it.id,
+                                title = it.groupName,
+                                subtitle = listOfNotNull(it.subject?.name, it.description, it.inviter.displayName).joinToString("\n"),
+                                actions = listOf(GroupAction.ACCEPT, GroupAction.DECLINE),
+                                subjectName = it.subject?.name,
+                                description = it.description,
+                                inviterName = it.inviter.displayName,
+                                avatarUrl = it.inviter.avatarUrl
+                            )
+                        }
                     }
                 }
                 GroupSection.MEMBERS -> when (val result = groups.members(requireNotNull(groupId), cursor)) {
@@ -127,8 +160,14 @@ open class GroupBrowserViewModel @JvmOverloads constructor(
                         knownMembers += result.data.items.map { it.userId }
                         cursor = result.data.nextCursor; more = cursor != null
                         rows = result.data.items.map {
-                            GroupRow(it.userId, it.displayName, it.role.name,
-                                if (detail?.role == GroupRole.OWNER && it.role != GroupRole.OWNER) listOf(GroupAction.REMOVE, GroupAction.TRANSFER) else emptyList())
+                            GroupRow(
+                                id = it.userId,
+                                title = it.displayName,
+                                subtitle = it.role.name,
+                                actions = if (detail?.role == GroupRole.OWNER && it.role != GroupRole.OWNER) listOf(GroupAction.REMOVE, GroupAction.TRANSFER) else emptyList(),
+                                role = it.role,
+                                avatarUrl = it.avatarUrl
+                            )
                         }
                     }
                 }
@@ -139,7 +178,15 @@ open class GroupBrowserViewModel @JvmOverloads constructor(
                         if (!append) knownPending.clear()
                         knownPending += result.data.items.mapNotNull { it.invitee?.id }
                         cursor = result.data.nextCursor; more = cursor != null
-                        rows = result.data.items.map { GroupRow(it.id, it.invitee?.displayName.orEmpty(), "", listOf(GroupAction.REVOKE)) }
+                        rows = result.data.items.map {
+                            GroupRow(
+                                id = it.id,
+                                title = it.invitee?.displayName.orEmpty(),
+                                subtitle = "",
+                                actions = listOf(GroupAction.REVOKE),
+                                avatarUrl = it.invitee?.avatarUrl
+                            )
+                        }
                     }
                 }
                 GroupSection.FRIENDS -> {
@@ -172,7 +219,16 @@ open class GroupBrowserViewModel @JvmOverloads constructor(
                             if (!valid(request)) return@launch
                             friendCursor = result.data.nextCursor; more = friendCursor != null
                             rows = result.data.items.filter { it.peer.id !in knownMembers && it.peer.id !in knownPending }
-                                .map { GroupRow(it.peer.id, it.peer.displayName, it.peer.username, listOf(GroupAction.INVITE)) }
+                                .map {
+                                    GroupRow(
+                                        id = it.peer.id,
+                                        title = it.peer.displayName,
+                                        subtitle = it.peer.username,
+                                        actions = listOf(GroupAction.INVITE),
+                                        username = it.peer.username,
+                                        avatarUrl = it.peer.avatarUrl
+                                    )
+                                }
                         }
                     }
                 }
