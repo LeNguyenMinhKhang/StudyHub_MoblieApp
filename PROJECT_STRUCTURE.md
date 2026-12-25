@@ -88,7 +88,7 @@ Mở bằng `AdminLoginActivity`. Sau khi đăng nhập, `MainActivity` hiển t
 
 ### 🗄️ `supabase/`
 
-- `schema.sql`: bản chụp phần lõi của cơ sở dữ liệu. Một số tính năng mới chỉ có trong `migrations/`, xem [README](README.md).
+- `schema.sql`: bản chụp phần lõi của cơ sở dữ liệu. Một số tính năng mới chỉ có trong `migrations/`.
 - `migrations/`: 33 tệp thay đổi cơ sở dữ liệu, đặt tên theo thời gian.
 - `functions/`: 5 Edge Functions cho kho PDF và cuộc gọi nhóm; mã dùng chung nằm trong `_shared/`.
 - `notifications/`: script kiểm tra, bật và tắt lịch gửi thông báo.

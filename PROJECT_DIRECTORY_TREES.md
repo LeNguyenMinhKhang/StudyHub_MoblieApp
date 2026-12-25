@@ -32,7 +32,7 @@ StudyHub/
 ├── gradle.properties             # Tham số Gradle
 ├── gradlew, gradlew.bat
 ├── local.properties              # SDK và khóa Supabase, không commit
-├── README.md                     # Tổng quan, cơ sở dữ liệu, chức năng, cách chạy
+├── README.md                     # Tổng quan, cơ sở dữ liệu, chức năng, các mốc
 ├── PROJECT_STRUCTURE.md          # Vai trò module, quy trình thêm chức năng
 ├── PROJECT_DIRECTORY_TREES.md    # Tài liệu này
 ├── AI_DEVELOPMENT_WORKFLOW.md    # Quy trình dùng AI và OpenSpec
@@ -173,7 +173,7 @@ app-admin/
 
 ```text
 supabase/
-├── schema.sql                            # Bản chụp phần lõi (chưa gồm mọi migration, xem README)
+├── schema.sql                            # Bản chụp phần lõi (chưa gồm mọi migration)
 ├── migrations/                           # 33 tệp thay đổi cơ sở dữ liệu
 ├── functions/
 │   ├── _shared/                          # Mã dùng chung: LiveKit, kiểm tra PDF, truy cập dữ liệu
