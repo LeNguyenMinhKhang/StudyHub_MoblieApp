@@ -11,7 +11,7 @@ Read `.gemini/rules/PROJECT.md` and `.gemini/rules/ANDROID_STUDIO.md` before app
 ## Project fit
 
 - StudyHub's `backend` is a Kotlin Android library that calls Supabase. It is not a Spring Boot server and does not use JPA/Hibernate.
-- Follow the current `core/data/model`, `core/data/remote`, and `core/data/repository` structure and the existing `Resource` result convention. Do not add server/controller/service layers unless the architecture changes intentionally.
+- Follow the current `core/data/model`, `core/data/remote`, and `core/data/repository` structure and the existing `ApiResponse` result convention (`common/ApiResponse.kt`, returned through `SafeApiCall`). Do not add server/controller/service layers unless the architecture changes intentionally.
 - Inspect the exact Supabase Kotlin SDK, Ktor, and kotlinx.serialization versions from the version catalog before using APIs; examples from other SDK releases may not compile here.
 
 ## Kotlin and asynchronous work

@@ -3,7 +3,7 @@
     "sources": [
       ".codex/skills/android-kotlin-frontend/SKILL.md"
     ],
-    "sha256": "0232cf240d583fcdff2f1c5328fa4ce1b59609f5995a52da0a1a4d3e11d38c57"
+    "sha256": "d089c0c073dd5df2496f0c69febe4ae956a424a44b64167fed5f55d35b415a6e"
   },
   "api-patterns/SKILL.md": {
     "sources": [
@@ -223,7 +223,7 @@
     "sources": [
       ".codex/skills/kotlin-supabase-backend/SKILL.md"
     ],
-    "sha256": "c16be493a0af58f180e22084f0c582c57b332d62bed1b741afd3840f598d47d7"
+    "sha256": "b5d0eba77b19450ec4f8e413037240d968eac443d175a5c6a55efd9c47d2022d"
   },
   "testing-patterns/SKILL.md": {
     "sources": [

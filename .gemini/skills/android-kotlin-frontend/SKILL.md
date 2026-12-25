@@ -8,7 +8,7 @@ description: Use when building or changing StudyHub Android UI and application l
 ## Project fit
 
 - `app-user` and `app-admin` are Android application modules. The shared `backend` module is Kotlin data access for Supabase, not a Java Spring service.
-- Follow the module's existing UI approach. `app-user` uses Compose and also has ViewBinding/XML and Fragment navigation; `app-admin` currently uses Compose. Do not migrate UI frameworks as part of a feature.
+- Follow the module's existing UI approach. `app-user` uses XML/ViewBinding with Fragments; Compose is enabled in Gradle but no screen uses it yet. `app-admin` also uses XML/ViewBinding, except the subject management screen, which uses Compose. Do not migrate UI frameworks as part of a feature.
 - Keep shared data and Supabase access in `:backend`; keep screen-specific presentation in the consuming app module.
 
 ## Kotlin and Android
