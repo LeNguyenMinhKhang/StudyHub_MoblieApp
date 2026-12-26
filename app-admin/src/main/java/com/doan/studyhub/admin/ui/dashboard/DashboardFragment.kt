@@ -1,4 +1,3 @@
-
 package com.doan.studyhub.admin.ui.dashboard
 
 import android.os.Bundle
@@ -6,17 +5,23 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.doan.studyhub.admin.databinding.FragmentDashboardBinding
-import com.doan.studyhub.core.data.repository.ReportRepository
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
+import java.util.Locale
 
 class DashboardFragment : Fragment() {
 
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = requireNotNull(_binding)
 
-    private val reportRepository = ReportRepository()
+    private lateinit var viewModel: DashboardViewModel
+
+    private val numberFormat =
+        NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"))
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -30,25 +35,42 @@ class DashboardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Các số liệu này sẽ được thay bằng dữ liệu thực
-        // khi triển khai API thống kê tương ứng.
-        binding.tvStatUsers.text = "--"
-        binding.tvStatPosts.text = "--"
-        binding.tvStatSubjects.text = "--"
-        binding.tvStatReports.text = "..."
+        viewModel = ViewModelProvider(this)[DashboardViewModel::class.java]
 
-        loadReportStats()
+        binding.tvDashboardError.setOnClickListener {
+            viewModel.loadStats()
+        }
+
+        observeViewModel()
+        viewModel.loadStats()
     }
 
-    private fun loadReportStats() {
+    private fun observeViewModel() {
         viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val stats = reportRepository.getReportStats()
-                binding.tvStatReports.text = stats.pending.toString()
-            } catch (e: Exception) {
-                binding.tvStatReports.text = "--"
+            combine(viewModel.stats, viewModel.isLoading, ::Pair)
+                .collect { (stats, loading) ->
+                    binding.tvStatUsers.text = formatCount(stats.users, loading)
+                    binding.tvStatPosts.text = formatCount(stats.posts, loading)
+                    binding.tvStatSubjects.text = formatCount(stats.subjects, loading)
+                    binding.tvStatReports.text = formatCount(stats.pendingReports, loading)
+                }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.error.collect { message ->
+                binding.tvDashboardError.visibility =
+                    if (message != null) View.VISIBLE else View.GONE
+
+                binding.tvDashboardError.text =
+                    message?.let { "$it\nNhấn vào đây để thử lại." } ?: ""
             }
         }
+    }
+
+    private fun formatCount(count: Long?, loading: Boolean): String = when {
+        count != null -> numberFormat.format(count)
+        loading -> "..."
+        else -> "--"
     }
 
     override fun onDestroyView() {
