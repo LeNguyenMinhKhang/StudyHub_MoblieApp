@@ -270,7 +270,6 @@
                                 android:layout_height="wrap_content"
                                 android:adjustViewBounds="true"
                                 android:contentDescription="Detail image"
-                                android:maxHeight="480dp"
                                 android:scaleType="fitCenter" />
                         </com.google.android.material.card.MaterialCardView>
 
