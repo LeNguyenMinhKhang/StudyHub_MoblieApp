@@ -1,13 +1,14 @@
 
 package com.doan.studyhub.admin.ui.users
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.doan.studyhub.admin.R
 import com.doan.studyhub.admin.databinding.ItemAdminUserBinding
+import com.doan.studyhub.admin.ui.common.AdminDisplay
 import com.doan.studyhub.core.data.model.AdminUser
 
 class AdminUserAdapter(
@@ -48,20 +49,20 @@ class AdminUserAdapter(
 
             // Role
             val isAdmin = user.role.equals("admin", ignoreCase = true)
-            tvUserRole.text = if (isAdmin) "ADMIN" else "USER"
+            tvUserRole.text = if (isAdmin) "Quản trị viên" else "Người dùng"
 
             // Status
             tvUserStatus.text =
                 if (user.isBanned) "Đã bị khóa" else "Hoạt động"
+            tvUserStatus.setTextColor(
+                root.context.getColor(if (user.isBanned) R.color.error else R.color.on_secondary_container)
+            )
+            tvUserStatus.backgroundTintList = ColorStateList.valueOf(
+                root.context.getColor(if (user.isBanned) R.color.error_container else R.color.secondary_container)
+            )
 
             // Avatar
-            Glide.with(ivUserAvatar)
-                .load(user.avatarUrl.takeIf { !it.isNullOrBlank() })
-                .placeholder(R.drawable.ic_group)
-                .error(R.drawable.ic_group)
-                .fallback(R.drawable.ic_group)
-                .circleCrop()
-                .into(ivUserAvatar)
+            AdminDisplay.loadAvatar(ivUserAvatar, user.avatarUrl)
 
             // Chỉ User thường mới được hiện nút Ban / Unban
             val isActionLoading = loadingUserId == user.id

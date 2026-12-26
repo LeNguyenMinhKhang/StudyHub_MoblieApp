@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.imageview.ShapeableImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:adjustViewBounds="true"
+    android:background="@drawable/bg_soft_box"
+    android:minHeight="96dp"
+    android:padding="0.5dp"
+    android:scaleType="fitCenter"
+    app:shapeAppearanceOverlay="@style/ShapeRounded"
+    app:strokeColor="@color/border_subtle"
+    app:strokeWidth="1dp" />

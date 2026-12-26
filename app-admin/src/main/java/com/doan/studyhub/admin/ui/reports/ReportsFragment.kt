@@ -1,20 +1,22 @@
 
 package com.doan.studyhub.admin.ui.reports
 
-import android.widget.TextView
-import com.doan.studyhub.admin.R
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.doan.studyhub.admin.databinding.DialogAdminReportDetailBinding
 import com.doan.studyhub.admin.databinding.FragmentReportsBinding
+import com.doan.studyhub.admin.ui.common.AdminDisplay
 import com.doan.studyhub.core.data.model.Report
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class ReportsFragment : Fragment() {
@@ -118,10 +120,9 @@ class ReportsFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.stats.collect { stats ->
-                binding.tvReportSummary.text =
-                    "Tổng: ${stats.total}  |  " +
-                            "Chờ xử lý: ${stats.pending}  |  " +
-                            "Đã xử lý: ${stats.resolved}"
+                binding.tvReportTotal.text = stats.total.toString()
+                binding.tvReportPending.text = stats.pending.toString()
+                binding.tvReportResolved.text = stats.resolved.toString()
             }
         }
 
@@ -215,61 +216,30 @@ class ReportsFragment : Fragment() {
                 ?: report.targetOwnerUsername
                 ?: "Không xác định"
 
-        val status =
-            if (report.status == "pending") "Chờ xử lý"
-            else "Đã xử lý"
+        val isPending = report.status == "pending"
 
-        val dialogView = layoutInflater.inflate(
-            R.layout.dialog_admin_report_detail,
-            null
-        )
-
-        dialogView.findViewById<TextView>(R.id.tvReportDetailType).text =
-            "Loại báo cáo: $typeLabel"
-
-        dialogView.findViewById<TextView>(R.id.tvReportDetailStatus).apply {
-            text = status
-            if (report.status == "pending") {
-                setTextColor(
-                    androidx.core.content.ContextCompat.getColor(
-                        requireContext(),
-                        R.color.warning
-                    )
-                )
-            } else {
-                setTextColor(
-                    androidx.core.content.ContextCompat.getColor(
-                        requireContext(),
-                        R.color.success
-                    )
-                )
-            }
+        val detail = DialogAdminReportDetailBinding.inflate(layoutInflater)
+        with(detail) {
+            tvReportDetailType.text = "Báo cáo ${typeLabel.lowercase()}"
+            tvReportDetailStatus.text = if (isPending) "Chờ xử lý" else "Đã xử lý"
+            AdminReportAdapter.styleStatus(tvReportDetailStatus, isPending)
+            tvReportDetailReporter.text = reporter
+            tvReportDetailTargetOwner.text = targetOwner
+            tvReportDetailTarget.text = report.targetPreview ?: "Không có nội dung xem trước"
+            tvReportDetailReason.text = report.reason
+            tvReportDetailDate.text = AdminDisplay.dateTime(report.createdAt)
         }
 
-        dialogView.findViewById<TextView>(R.id.tvReportDetailReporter).text =
-            reporter
-
-        dialogView.findViewById<TextView>(R.id.tvReportDetailTargetOwner).text =
-            targetOwner
-
-        dialogView.findViewById<TextView>(R.id.tvReportDetailTarget).text =
-            report.targetPreview ?: "Không có nội dung xem trước"
-
-        dialogView.findViewById<TextView>(R.id.tvReportDetailReason).text =
-            report.reason
-
-        dialogView.findViewById<TextView>(R.id.tvReportDetailDate).text =
-            report.createdAt.replace("T", " ").take(16)
-
-        AlertDialog.Builder(requireContext())
-            .setView(dialogView)
-            .setPositiveButton("Đóng", null)
-            .show()
+        val dialog = BottomSheetDialog(requireContext())
+        detail.btnReportDetailClose.setOnClickListener { dialog.dismiss() }
+        dialog.setContentView(detail.root)
+        dialog.behavior.skipCollapsed = true
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.show()
     }
 
-
     private fun showResolveConfirmation(report: Report) {
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Xử lý báo cáo")
             .setMessage(
                 "Bạn có chắc chắn muốn đánh dấu báo cáo này là đã xử lý không?"

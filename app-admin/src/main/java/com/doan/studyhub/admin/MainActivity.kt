@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -18,6 +17,7 @@ import com.doan.studyhub.admin.ui.posts.PostsFragment
 import com.doan.studyhub.admin.ui.reports.ReportsFragment
 import com.doan.studyhub.admin.ui.subjects.SubjectsFragment
 import com.doan.studyhub.admin.ui.users.UsersFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MainActivity : AppCompatActivity() {
 
@@ -74,7 +74,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         binding.btnAdminLogout.setOnClickListener {
-            AlertDialog.Builder(this)
+            MaterialAlertDialogBuilder(this)
                 .setTitle("Đăng xuất Quản trị")
                 .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi tài khoản Quản trị viên?")
                 .setPositiveButton("Đăng xuất") { _, _ ->

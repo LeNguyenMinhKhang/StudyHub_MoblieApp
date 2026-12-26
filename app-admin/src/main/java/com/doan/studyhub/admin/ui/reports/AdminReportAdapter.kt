@@ -1,11 +1,15 @@
 
 package com.doan.studyhub.admin.ui.reports
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.doan.studyhub.admin.R
 import com.doan.studyhub.admin.databinding.ItemAdminReportBinding
+import com.doan.studyhub.admin.ui.common.AdminDisplay
 import com.doan.studyhub.core.data.model.Report
 
 class AdminReportAdapter(
@@ -46,15 +50,7 @@ class AdminReportAdapter(
             tvReportStatus.text =
                 if (isPending) "Chờ xử lý" else "Đã xử lý"
 
-            tvReportStatus.setTextColor(
-                root.context.getColor(
-                    if (isPending) {
-                        com.doan.studyhub.admin.R.color.error
-                    } else {
-                        com.doan.studyhub.admin.R.color.text_muted
-                    }
-                )
-            )
+            styleStatus(tvReportStatus, isPending)
 
             val reporterName =
                 report.reporterDisplayName
@@ -69,10 +65,9 @@ class AdminReportAdapter(
                     ?.takeIf { it.isNotBlank() }
                     ?: "Không có nội dung xem trước"
 
-            tvReportReason.text = "Lý do: ${report.reason}"
+            tvReportReason.text = report.reason
 
-            tvReportDate.text =
-                "Thời gian: ${report.createdAt.replace("T", " ").take(16)}"
+            tvReportDate.text = AdminDisplay.dateTime(report.createdAt)
 
             val isLoading = loadingReportId == report.reportId
 
@@ -120,4 +115,17 @@ class AdminReportAdapter(
     }
 
     override fun getItemCount(): Int = reports.size
+
+    companion object {
+        /** Vàng khi chờ xử lý, xanh khi đã xử lý. */
+        fun styleStatus(view: TextView, isPending: Boolean) {
+            val context = view.context
+            view.setTextColor(
+                context.getColor(if (isPending) R.color.on_accent else R.color.on_secondary_container)
+            )
+            view.backgroundTintList = ColorStateList.valueOf(
+                context.getColor(if (isPending) R.color.warning_container else R.color.secondary_container)
+            )
+        }
+    }
 }

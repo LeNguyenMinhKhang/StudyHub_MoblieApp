@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.doan.studyhub.admin.databinding.ItemAdminPostBinding
+import com.doan.studyhub.admin.ui.common.AdminDisplay
 import com.doan.studyhub.core.data.model.AdminPost
 
 class AdminPostAdapter(
@@ -24,6 +25,8 @@ class AdminPostAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(post: AdminPost) = with(binding) {
+            AdminDisplay.loadAvatar(ivPostAvatar, post.authorAvatarUrl)
+
             tvPostAuthor.text =
                 post.authorDisplayName?.takeIf { it.isNotBlank() }
                     ?: post.authorUsername
@@ -39,14 +42,14 @@ class AdminPostAdapter(
                     ?: "(Không có nội dung)"
 
             tvPostSubject.text =
-                "Môn học: ${post.subjectName ?: "Không phân loại"}"
+                post.subjectName ?: "Không phân loại"
 
             tvPostDate.text =
-                "Ngày đăng: ${post.createdAt.replace("T", " ").take(16)}"
+                AdminDisplay.dateTime(post.createdAt)
 
             tvPostStats.text =
-                "${post.commentCount} bình luận  •  " +
-                        "${post.likeCount} lượt thích  •  " +
+                "${post.commentCount} bình luận · " +
+                        "${post.likeCount} thích · " +
                         "${post.fileCount} tệp"
 
             btnPostDetail.setOnClickListener {

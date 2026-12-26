@@ -12,25 +12,18 @@
         android:orientation="vertical">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Bảng điều khiển &amp; Thống kê"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            style="@style/ScreenTitle"
+            android:text="Bảng điều khiển &amp; Thống kê" />
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Số liệu tổng quan hoạt động của hệ thống StudyHub"
-            android:textColor="@color/text_muted"
-            android:textSize="13sp" />
+            style="@style/ScreenSubtitle"
+            android:text="Số liệu tổng quan hoạt động của hệ thống StudyHub" />
 
         <!-- Grid Cards Thống kê -->
         <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="-4dp"
             android:layout_marginTop="16dp"
             android:columnCount="2"
             android:rowCount="2">
@@ -41,8 +34,8 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
 
@@ -53,18 +46,22 @@
                     android:padding="14dp">
 
                     <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_avatar_circle"
+                        android:backgroundTint="@color/primary_container"
+                        android:importantForAccessibility="no"
+                        android:padding="10dp"
                         android:src="@drawable/ic_group"
                         app:tint="@color/primary" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
                         android:text="Người dùng"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvStatUsers"
@@ -72,7 +69,7 @@
                         android:layout_height="wrap_content"
                         android:text="--"
                         android:textColor="@color/text_primary"
-                        android:textSize="22sp"
+                        android:textSize="26sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -83,8 +80,8 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
 
@@ -95,18 +92,22 @@
                     android:padding="14dp">
 
                     <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_avatar_circle"
+                        android:backgroundTint="@color/secondary_container"
+                        android:importantForAccessibility="no"
+                        android:padding="10dp"
                         android:src="@drawable/ic_assignment"
                         app:tint="@color/secondary_dark" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
                         android:text="Bài viết"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvStatPosts"
@@ -114,7 +115,7 @@
                         android:layout_height="wrap_content"
                         android:text="--"
                         android:textColor="@color/text_primary"
-                        android:textSize="22sp"
+                        android:textSize="26sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -125,8 +126,8 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
 
@@ -137,18 +138,22 @@
                     android:padding="14dp">
 
                     <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_avatar_circle"
+                        android:backgroundTint="@color/accent_container"
+                        android:importantForAccessibility="no"
+                        android:padding="10dp"
                         android:src="@drawable/ic_book"
                         app:tint="@color/accent_dark" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
                         android:text="Môn học"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvStatSubjects"
@@ -156,7 +161,7 @@
                         android:layout_height="wrap_content"
                         android:text="--"
                         android:textColor="@color/text_primary"
-                        android:textSize="22sp"
+                        android:textSize="26sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -167,8 +172,8 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
 
@@ -179,18 +184,22 @@
                     android:padding="14dp">
 
                     <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_avatar_circle"
+                        android:backgroundTint="@color/error_container"
+                        android:importantForAccessibility="no"
+                        android:padding="10dp"
                         android:src="@drawable/ic_report"
                         app:tint="@color/error" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
                         android:text="Báo cáo chờ duyệt"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvStatReports"
@@ -198,7 +207,7 @@
                         android:layout_height="wrap_content"
                         android:text="--"
                         android:textColor="@color/error"
-                        android:textSize="22sp"
+                        android:textSize="26sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
