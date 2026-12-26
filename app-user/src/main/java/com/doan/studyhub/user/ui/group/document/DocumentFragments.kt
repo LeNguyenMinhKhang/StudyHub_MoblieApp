@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -88,7 +89,16 @@ private class DocumentAdapter(private val versions: Boolean, private val click: 
     fun submit(value: DocumentLibraryState) { state = value; notifyDataSetChanged() }
     override fun getItemCount() = state.rows.size
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        Holder(ItemStudyGroupBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        Holder(ItemStudyGroupBinding.inflate(LayoutInflater.from(parent.context), parent, false).apply {
+            // The shared group card hides these by default; without them a document cannot be opened.
+            ivAvatar.isVisible = false
+            subtitle.isVisible = true
+            dividerActions.isVisible = true
+            layoutActionsRow.isVisible = true
+            // Up to four actions with long labels: stack them instead of squeezing them into one line.
+            actions.orientation = LinearLayout.VERTICAL
+            actions.layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT
+        })
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val row = state.rows[position]
         with(holder.binding) {
