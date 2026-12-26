@@ -11,24 +11,25 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/background_light"
-        app:elevation="0dp">
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
         <LinearLayout
             android:id="@+id/layoutFeedHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="8dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp"
             app:layout_scrollFlags="scroll|enterAlways">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Bảng tin StudyHub"
-                android:textColor="@color/primary"
-                android:textSize="24sp"
+                android:layout_marginHorizontal="16dp"
+                android:text="Bảng tin"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <!-- Create Post Prompt Bar -->
@@ -37,7 +38,8 @@
                 style="@style/Widget.Material3.CardView.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="10dp"
                 android:clickable="true"
                 android:focusable="true"
                 app:cardBackgroundColor="#FFFFFF"
@@ -54,9 +56,10 @@
                     android:padding="12dp">
 
                     <com.google.android.material.card.MaterialCardView
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        app:cardCornerRadius="19dp"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        app:cardBackgroundColor="@color/primary_container"
+                        app:cardCornerRadius="20dp"
                         app:cardElevation="0dp"
                         app:strokeColor="@color/border_subtle"
                         app:strokeWidth="1dp">
@@ -72,22 +75,28 @@
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginStart="10dp"
                         android:layout_weight="1"
-                        android:text="Bạn đang chia sẻ điều gì hôm nay?"
-                        android:textColor="@color/text_muted"
+                        android:background="@drawable/bg_feed_prompt_input"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="10dp"
+                        android:text="Bạn muốn chia sẻ điều gì?"
+                        android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
 
                     <FrameLayout
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="10dp"
                         android:background="@drawable/bg_empty_state_circle">
 
                         <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
                             android:layout_gravity="center"
-                            android:src="@drawable/ic_assignment"
+                            android:src="@drawable/ic_edit"
                             app:tint="@color/primary" />
                     </FrameLayout>
                 </LinearLayout>
@@ -97,7 +106,9 @@
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
+                android:clipToPadding="false"
+                android:paddingHorizontal="12dp"
                 android:scrollbars="none">
 
                 <LinearLayout
@@ -109,44 +120,56 @@
                         android:id="@+id/btnFilterAll"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="36dp"
+                        android:layout_height="40dp"
                         android:layout_marginEnd="6dp"
-                        android:paddingHorizontal="12dp"
+                        android:insetTop="3dp"
+                        android:insetBottom="3dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="16dp"
                         android:paddingVertical="0dp"
                         android:text="Tất cả"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
 
                     <Button
                         android:id="@+id/btnFilterKnowledge"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="36dp"
+                        android:layout_height="40dp"
                         android:layout_marginEnd="6dp"
-                        android:paddingHorizontal="12dp"
+                        android:insetTop="3dp"
+                        android:insetBottom="3dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="16dp"
                         android:paddingVertical="0dp"
                         android:text="Kiến thức"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
 
                     <Button
                         android:id="@+id/btnFilterQuestion"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="36dp"
+                        android:layout_height="40dp"
                         android:layout_marginEnd="6dp"
-                        android:paddingHorizontal="12dp"
+                        android:insetTop="3dp"
+                        android:insetBottom="3dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="16dp"
                         android:paddingVertical="0dp"
                         android:text="Hỏi đáp"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
 
                     <Button
                         android:id="@+id/btnFilterDocument"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="36dp"
-                        android:paddingHorizontal="12dp"
+                        android:layout_height="40dp"
+                        android:insetTop="3dp"
+                        android:insetBottom="3dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="16dp"
                         android:paddingVertical="0dp"
                         android:text="Tài liệu"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
             </HorizontalScrollView>
         </LinearLayout>
@@ -266,14 +289,15 @@
                     android:id="@+id/progressLoadMore"
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:indeterminate="true" />
+                    android:indeterminate="true"
+                    android:indeterminateTint="@android:color/white" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="Đang tải thêm..."
-                    android:textColor="@color/text_secondary"
+                    android:textColor="@android:color/white"
                     android:textSize="12sp" />
             </LinearLayout>
 

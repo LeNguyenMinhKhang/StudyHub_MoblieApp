@@ -1,14 +1,20 @@
 package com.doan.studyhub.user.ui.home
 
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
@@ -61,6 +67,7 @@ class Home : Fragment() {
     override fun onViewCreated(view: View, state: Bundle?) {
         avatars = AvatarRepository(requireContext())
         PresenceSync.pingOnline()
+        tintStatusBarArea()
         if (state == null) showRoot(Feed())
         setupListeners()
         observeState()
@@ -77,6 +84,38 @@ class Home : Fragment() {
                 }
             }
         })
+    }
+
+    // The activity root pads the system bars, so the strip above the top bar is its background.
+    private fun tintStatusBarArea() {
+        val root = activityRoot() ?: return
+        root.doOnLayout {
+            if (_binding == null) return@doOnLayout
+            val context = it.context
+            root.background = LayerDrawable(
+                arrayOf(
+                    ColorDrawable(ContextCompat.getColor(context, R.color.background_light)),
+                    ColorDrawable(ContextCompat.getColor(context, R.color.top_bar))
+                )
+            ).apply {
+                setLayerGravity(1, Gravity.TOP)
+                setLayerHeight(1, root.paddingTop)
+            }
+            setLightStatusBar(false)
+        }
+    }
+
+    private fun resetStatusBarArea() {
+        activityRoot()?.background = null
+        setLightStatusBar(true)
+    }
+
+    private fun activityRoot(): View? =
+        requireActivity().findViewById<ViewGroup>(android.R.id.content)?.getChildAt(0)
+
+    private fun setLightStatusBar(light: Boolean) {
+        val window = requireActivity().window
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = light
     }
 
     private fun showUnreadNotifications(count: Int) {
@@ -159,13 +198,8 @@ class Home : Fragment() {
         )
         items.forEach { (layout, textView, itemTag) ->
             val isSelected = itemTag == tag
-            if (isSelected) {
-                layout.setBackgroundResource(R.drawable.bg_drawer_item_selected)
-                textView.setTypeface(null, Typeface.BOLD)
-            } else {
-                layout.setBackgroundResource(android.R.color.transparent)
-                textView.setTypeface(null, Typeface.NORMAL)
-            }
+            layout.isSelected = isSelected
+            textView.setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
         }
     }
 
@@ -264,6 +298,7 @@ class Home : Fragment() {
     }
 
     override fun onDestroyView() {
+        resetStatusBarArea()
         _binding = null
         super.onDestroyView()
     }

@@ -2,6 +2,8 @@
 <resources>
     <!-- Brand Identity Palette (StudyHub) -->
     <color name="primary">#1F4D43</color>
+    <!-- Trùng màu nền của ảnh logo2.png -->
+    <color name="top_bar">#1D4841</color>
     <color name="primary_dark">#0F2D27</color>
     <color name="primary_container">#E3EFEA</color>
     <color name="on_primary">#FFFFFF</color>

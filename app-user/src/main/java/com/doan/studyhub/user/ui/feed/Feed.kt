@@ -328,10 +328,13 @@ class Feed : Fragment() {
 
     private fun updateFilterButtonStyles() {
         val activeBg =
-            ContextCompat.getColor(requireContext(), R.color.primary_container)
+            ContextCompat.getColor(requireContext(), R.color.primary)
 
         val activeTextColor =
-            ContextCompat.getColor(requireContext(), R.color.primary)
+            ContextCompat.getColor(requireContext(), R.color.on_primary)
+
+        val inactiveBg =
+            ContextCompat.getColor(requireContext(), R.color.surface_card)
 
         val inactiveTextColor =
             ContextCompat.getColor(requireContext(), R.color.text_secondary)
@@ -361,7 +364,7 @@ class Feed : Fragment() {
                         ColorStateList.valueOf(Color.TRANSPARENT)
                 } else {
                     matButton.backgroundTintList =
-                        ColorStateList.valueOf(Color.TRANSPARENT)
+                        ColorStateList.valueOf(inactiveBg)
 
                     matButton.setTextColor(inactiveTextColor)
 

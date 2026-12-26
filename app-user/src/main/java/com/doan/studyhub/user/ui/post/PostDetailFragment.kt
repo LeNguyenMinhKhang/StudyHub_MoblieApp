@@ -375,9 +375,11 @@ class PostDetailFragment : Fragment() {
         if (imageFile != null && imageFile.fileUrl.isNotBlank()) {
             binding.cardDetailImagePreview.isVisible = true
 
-            com.bumptech.glide.Glide.with(this)
-                .load(imageFile.fileUrl)
-                .into(binding.imgDetailImagePreview)
+            PostImageLoader.show(
+                fragment = this,
+                view = binding.imgDetailImagePreview,
+                url = imageFile.fileUrl
+            )
         } else {
             binding.cardDetailImagePreview.isVisible = false
         }

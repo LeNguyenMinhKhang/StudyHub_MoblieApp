@@ -12,7 +12,6 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import kotlinx.coroutines.launch
 import com.doan.studyhub.core.data.local.AvatarMode
 import com.doan.studyhub.core.data.local.AvatarSelection
@@ -237,7 +236,10 @@ class PostAdapter(
                     binding.tvPostTypeBadge.isVisible = true
                     binding.tvPostTypeBadge.text = "Hỏi đáp"
                     binding.tvPostTypeBadge.setBackgroundResource(
-                        R.drawable.bg_urgent_pill
+                        R.drawable.bg_post_type_question
+                    )
+                    binding.tvPostTypeBadge.setTextColor(
+                        ContextCompat.getColor(binding.root.context, R.color.error)
                     )
                 }
 
@@ -245,7 +247,10 @@ class PostAdapter(
                     binding.tvPostTypeBadge.isVisible = true
                     binding.tvPostTypeBadge.text = "Tài liệu"
                     binding.tvPostTypeBadge.setBackgroundResource(
-                        R.drawable.bg_success_box
+                        R.drawable.bg_post_type_document
+                    )
+                    binding.tvPostTypeBadge.setTextColor(
+                        ContextCompat.getColor(binding.root.context, R.color.on_secondary_container)
                     )
                 }
 
@@ -253,7 +258,10 @@ class PostAdapter(
                     binding.tvPostTypeBadge.isVisible = true
                     binding.tvPostTypeBadge.text = "Kiến thức"
                     binding.tvPostTypeBadge.setBackgroundResource(
-                        R.drawable.bg_streak_pill
+                        R.drawable.bg_post_type_knowledge
+                    )
+                    binding.tvPostTypeBadge.setTextColor(
+                        ContextCompat.getColor(binding.root.context, R.color.on_accent)
                     )
                 }
 
@@ -330,9 +338,11 @@ class PostAdapter(
             if (imageFile != null && imageFile.fileUrl.isNotBlank()) {
                 binding.cardPostImagePreview.isVisible = true
 
-                Glide.with(fragment)
-                    .load(imageFile.fileUrl)
-                    .into(binding.imgPostImagePreview)
+                PostImageLoader.show(
+                    fragment = fragment,
+                    view = binding.imgPostImagePreview,
+                    url = imageFile.fileUrl
+                )
             } else {
                 binding.cardPostImagePreview.isVisible = false
             }

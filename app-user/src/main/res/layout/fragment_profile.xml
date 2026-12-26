@@ -16,175 +16,282 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp"
+            android:paddingBottom="24dp"
             android:visibility="gone">
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:layout_gravity="center_horizontal"
-                app:cardCornerRadius="48dp"
-                app:cardElevation="2dp"
-                app:strokeColor="@color/border_subtle"
-                app:strokeWidth="2dp">
+            <!-- 1. Ảnh bìa + thẻ thông tin + avatar -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-                <ImageView
-                    android:id="@+id/imgProfileAvatar"
+                <View
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/profile_avatar"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_person" />
-            </com.google.android.material.card.MaterialCardView>
+                    android:layout_height="132dp"
+                    android:background="@drawable/bg_profile_cover"
+                    android:importantForAccessibility="no" />
 
-            <TextView
-                android:id="@+id/tvProfileName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center"
-                android:textColor="@color/text_primary"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvProfileUsername"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp" />
-
-            <TextView
-                android:id="@+id/tvProfileBio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
-
-            <TextView
-                android:id="@+id/tvProfileJoined"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:textColor="@color/text_muted" />
-
-            <Button
-                android:id="@+id/btnEditProfile"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/profile_edit" />
-
-            <Button
-                android:id="@+id/btnFindProfile"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/profile_find" />
-
-            <LinearLayout
-                android:id="@+id/friendshipSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/tvFriendshipStatus"
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:accessibilityLiveRegion="polite"
-                    android:textColor="@color/text_secondary" />
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginTop="92dp"
+                    app:cardBackgroundColor="@color/surface_card"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/border_subtle"
+                    app:strokeWidth="1dp">
 
-                <ProgressBar
-                    android:id="@+id/progressFriendship"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_gravity="center_horizontal"
-                    android:contentDescription="@string/friendship_loading"
-                    android:visibility="gone" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="20dp"
+                        android:paddingTop="64dp"
+                        android:paddingBottom="20dp">
 
-                <Button
-                    android:id="@+id/btnFriendshipPrimary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone" />
+                        <TextView
+                            android:id="@+id/tvProfileName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:textColor="@color/text_primary"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/btnFriendshipSecondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone" />
+                        <TextView
+                            android:id="@+id/tvProfileUsername"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/bg_pill_subtle"
+                            android:gravity="center"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="4dp"
+                            android:textColor="@color/primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/btnFriendshipRetry"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/profile_retry"
-                    android:visibility="gone" />
+                        <TextView
+                            android:id="@+id/tvProfileBio"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:gravity="center"
+                            android:lineSpacingExtra="3dp"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="15sp" />
 
-                <ProgressBar
-                    android:id="@+id/progressBlock"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="8dp"
-                    android:visibility="gone" />
+                        <TextView
+                            android:id="@+id/tvProfileJoined"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:drawablePadding="6dp"
+                            android:gravity="center_vertical"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp"
+                            app:drawableStartCompat="@drawable/ic_calendar_small"
+                            app:drawableTint="@color/text_secondary" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnProfileBlock"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Chặn người dùng"
-                    android:textColor="@color/text_primary"
-                    app:backgroundTint="@color/border_subtle" />
+                        <!-- Hành động trên hồ sơ của chính mình -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEditProfile"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:minHeight="48dp"
+                            android:text="@string/profile_edit"
+                            app:icon="@drawable/ic_edit"
+                            app:iconGravity="textStart"
+                            app:iconSize="18dp"
+                            app:iconTint="@color/on_primary" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnDirectChat"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Nhắn tin"
-                    app:icon="@drawable/ic_chat"
-                    app:iconGravity="textStart"
-                    app:backgroundTint="@color/primary"
-                    android:textColor="@color/on_primary" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnFindProfile"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/profile_find"
+                            android:textColor="@color/primary"
+                            app:icon="@drawable/ic_search"
+                            app:iconGravity="textStart"
+                            app:iconSize="18dp"
+                            app:iconTint="@color/primary"
+                            app:strokeColor="@color/border_subtle" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnReportProfile"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Báo cáo tài khoản"
-                    android:textColor="@android:color/holo_red_dark"
-                    android:visibility="gone"
-                    app:backgroundTint="@color/border_subtle" />
-            </LinearLayout>
+                        <!-- Hành động trên hồ sơ người khác -->
+                        <LinearLayout
+                            android:id="@+id/friendshipSection"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:orientation="vertical"
+                            android:visibility="gone">
 
-            <!-- User Posts Section -->
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:layout_marginBottom="12dp"
+                                android:background="@color/divider" />
+
+                            <TextView
+                                android:id="@+id/tvFriendshipStatus"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="6dp"
+                                android:accessibilityLiveRegion="polite"
+                                android:gravity="center"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="13sp" />
+
+                            <ProgressBar
+                                android:id="@+id/progressFriendship"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center_horizontal"
+                                android:contentDescription="@string/friendship_loading"
+                                android:visibility="gone" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDirectChat"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:text="Nhắn tin"
+                                android:textColor="@color/on_primary"
+                                app:backgroundTint="@color/primary"
+                                app:icon="@drawable/ic_chat"
+                                app:iconGravity="textStart"
+                                app:iconSize="18dp"
+                                app:iconTint="@color/on_primary" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:baselineAligned="false"
+                                android:divider="@drawable/divider_profile_actions"
+                                android:orientation="horizontal"
+                                android:showDividers="middle">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnFriendshipPrimary"
+                                    style="@style/Widget.Material3.Button.TonalButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:minHeight="48dp"
+                                    android:paddingHorizontal="8dp"
+                                    android:visibility="gone" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnFriendshipSecondary"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:minHeight="48dp"
+                                    android:paddingHorizontal="8dp"
+                                    android:visibility="gone"
+                                    app:strokeColor="@color/border_subtle" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFriendshipRetry"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:text="@string/profile_retry"
+                                android:visibility="gone"
+                                app:strokeColor="@color/border_subtle" />
+
+                            <ProgressBar
+                                android:id="@+id/progressBlock"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center_horizontal"
+                                android:layout_marginTop="4dp"
+                                android:visibility="gone" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:baselineAligned="false"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnProfileBlock"
+                                    style="@style/Widget.Material3.Button.TextButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:minHeight="48dp"
+                                    android:paddingHorizontal="4dp"
+                                    android:text="Chặn người dùng"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="13sp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnReportProfile"
+                                    style="@style/Widget.Material3.Button.TextButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:minHeight="48dp"
+                                    android:paddingHorizontal="4dp"
+                                    android:text="Báo cáo tài khoản"
+                                    android:textColor="@color/error"
+                                    android:textSize="13sp"
+                                    android:visibility="gone" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="108dp"
+                    android:layout_height="108dp"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginTop="38dp"
+                    app:cardBackgroundColor="@color/primary_container"
+                    app:cardCornerRadius="54dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="@color/surface_card"
+                    app:strokeWidth="4dp">
+
+                    <ImageView
+                        android:id="@+id/imgProfileAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/profile_avatar"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_person" />
+                </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
+
+            <!-- 2. Bài viết -->
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tabLayoutProfile"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="12dp"
                 android:background="@android:color/transparent"
                 android:visibility="gone"
+                app:tabGravity="fill"
                 app:tabIndicatorColor="@color/primary"
-                app:tabSelectedTextColor="@color/primary"
-                app:tabTextColor="@color/text_secondary"
                 app:tabMode="fixed"
-                app:tabGravity="fill" />
+                app:tabSelectedTextColor="@color/primary"
+                app:tabTextColor="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvProfilePostsHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="20dp"
                 android:text="Bài viết đã đăng"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
@@ -194,16 +301,18 @@
                 android:id="@+id/tvProfilePostsEmpty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:padding="32dp"
                 android:text="Chưa có bài viết nào."
-                android:textColor="@color/text_muted"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
                 android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvProfilePosts"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="6dp"
                 android:nestedScrollingEnabled="false" />
 
         </LinearLayout>

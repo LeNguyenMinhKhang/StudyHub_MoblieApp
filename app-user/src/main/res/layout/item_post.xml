@@ -189,8 +189,7 @@
                 android:layout_height="wrap_content"
                 android:adjustViewBounds="true"
                 android:contentDescription="Ảnh bài viết"
-                android:maxHeight="360dp"
-                android:scaleType="centerCrop" />
+                android:scaleType="fitCenter" />
         </com.google.android.material.card.MaterialCardView>
 
         <!-- 5. Attachments Indicator -->
