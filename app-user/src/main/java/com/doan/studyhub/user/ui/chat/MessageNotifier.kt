@@ -1,25 +1,17 @@
 package com.doan.studyhub.user.ui.chat
 
-import android.Manifest
-import android.annotation.SuppressLint
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ProcessLifecycleOwner
 import com.doan.studyhub.common.ApiResponse
 import com.doan.studyhub.core.data.model.ChatMessage
 import com.doan.studyhub.core.data.model.ConversationSummary
 import com.doan.studyhub.core.data.repository.ChatRepository
 import com.doan.studyhub.user.MainActivity
 import com.doan.studyhub.user.R
+import com.doan.studyhub.user.ui.notification.SystemNotifications
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +42,7 @@ object MessageNotifier {
     fun attach(context: Context) {
         if (!attached.compareAndSet(false, true)) return
         val app = context.applicationContext
-        ensureChannel(app)
+        SystemNotifications.ensureChannel(app, CHANNEL_ID, R.string.chat_notification_channel, R.string.chat_notification_channel_desc)
         scope.launch {
             repository.observeSignedIn()
                 .flatMapLatest { signedIn -> if (signedIn) repository.observeIncomingMessages() else emptyFlow() }
@@ -69,8 +61,8 @@ object MessageNotifier {
         val me = repository.getCurrentUserId() ?: return
         if (message.senderId == me) return
         // The app is on screen: the open chat or the conversation list already shows it.
-        if (ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
-        if (!canPost(app)) return
+        if (SystemNotifications.isAppOnScreen()) return
+        if (!SystemNotifications.canPost(app)) return
 
         val summary = conversation(message.conversationId) ?: return
         val isGroup = summary.studyGroupId != null
@@ -105,7 +97,7 @@ object MessageNotifier {
             .setAutoCancel(true)
             .setContentIntent(pending)
             .build()
-        post(app, notificationId, notification)
+        SystemNotifications.post(app, notificationId, notification)
     }
 
     private suspend fun conversation(id: String): ConversationSummary? {
@@ -116,24 +108,5 @@ object MessageNotifier {
             list.forEach { conversations[it.conversationId] = it }
             return conversations[id]
         }
-    }
-
-    private fun canPost(app: Context): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-
-    @SuppressLint("MissingPermission") // Checked by canPost() before building the notification.
-    private fun post(app: Context, id: Int, notification: android.app.Notification) {
-        NotificationManagerCompat.from(app).notify(id, notification)
-    }
-
-    private fun ensureChannel(app: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = app.getSystemService(NotificationManager::class.java)
-        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, app.getString(R.string.chat_notification_channel), NotificationManager.IMPORTANCE_HIGH)
-                .apply { description = app.getString(R.string.chat_notification_channel_desc) }
-        )
     }
 }

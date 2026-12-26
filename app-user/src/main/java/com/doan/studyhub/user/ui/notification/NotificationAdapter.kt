@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.doan.studyhub.core.data.model.AppNotification
-import com.doan.studyhub.core.data.model.NotificationTemplates
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.ItemNotificationBinding
 import com.doan.studyhub.user.ui.profile.AvatarImageLoader
@@ -31,9 +30,7 @@ class NotificationAdapter(
     inner class Holder(private val binding: ItemNotificationBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: AppNotification) {
             val context = binding.root.context
-            // Plain-text formatting only: actor names are never interpreted as markup.
-            val name = item.actor?.displayName?.takeIf { it.isNotBlank() } ?: context.getString(R.string.notification_someone)
-            val text = context.getString(message(item), name)
+            val text = notificationText(context, item)
             binding.tvNotificationText.text = text
             binding.tvNotificationTime.text = relativeTime(item.createdAt)
             binding.viewUnreadDot.isVisible = !item.isRead
@@ -44,17 +41,6 @@ class NotificationAdapter(
             AvatarImageLoader.showCommitted(fragment, binding.imgNotificationAvatar, item.actor?.avatarUrl)
             binding.root.setOnClickListener { onClick(item) }
         }
-    }
-
-    /** Unknown types/template versions fall back to a safe generic sentence. */
-    private fun message(item: AppNotification) = if (!NotificationTemplates.isSupported(item)) {
-        R.string.notification_generic
-    } else when (item.type) {
-        "friend_request" -> R.string.notification_friend_request
-        "friend_accept" -> R.string.notification_friend_accept
-        "like" -> R.string.notification_like
-        "new_post" -> R.string.notification_new_post
-        else -> R.string.notification_comment
     }
 
     private fun relativeTime(createdAt: String): String {

@@ -94,6 +94,8 @@ open class NotificationRemoteDataSource {
                             joined = false
                             send(NotificationSignal.Disconnected)
                         }
+                        // After a socket drop the client rejoins without ever reporting UNSUBSCRIBED.
+                        RealtimeChannel.Status.SUBSCRIBING -> { joined = false }
                         else -> Unit
                     }
                 }

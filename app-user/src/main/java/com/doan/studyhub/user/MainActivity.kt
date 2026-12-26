@@ -14,6 +14,8 @@ import com.doan.studyhub.user.databinding.ActivityMainBinding
 import com.doan.studyhub.user.ui.chat.ChatDeepLink
 import com.doan.studyhub.user.ui.chat.ChatTarget
 import com.doan.studyhub.user.ui.chat.MessageNotifier
+import com.doan.studyhub.user.ui.notification.ActivityNotifier
+import com.doan.studyhub.user.ui.notification.NotificationDeepLink
 
 class MainActivity : AppCompatActivity() {
 
@@ -27,20 +29,22 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         PresenceSync.attach()
         MessageNotifier.attach(this)
+        ActivityNotifier.attach(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         requestNotificationPermissionIfNeeded()
         // A recreated activity must not replay the tap that originally launched it.
-        if (savedInstanceState == null) routeChatTarget(intent)
+        if (savedInstanceState == null) routeNotificationTap(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        routeChatTarget(intent)
+        routeNotificationTap(intent)
     }
 
-    private fun routeChatTarget(intent: Intent?) {
+    private fun routeNotificationTap(intent: Intent?) {
+        NotificationDeepLink.post(intent)
         ChatTarget.from(intent)?.let {
             ChatDeepLink.post(it)
             MessageNotifier.clear(this, it.conversationId)

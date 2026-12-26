@@ -198,6 +198,17 @@ class NotificationViewModelTest {
         coroutineContext.cancelChildren()
     }
 
+    @Test fun openFromSystemNavigatesWithoutALoadedRowAndRefreshesUnread() = runBlocking {
+        val repo = FakeRepository().apply { (1..2).forEach { server += notice(it) } }
+        val vm = vm(repo)
+        vm.openFromSystem("n0001")
+        assertEquals(NotificationEvent.OpenPost("post-1"), vm.events.first())
+        settle(40)
+        assertEquals(listOf("n0001"), repo.opened)
+        assertEquals(1, vm.uiState.value.unreadCount)
+        coroutineContext.cancelChildren()
+    }
+
     @Test fun failedOpenRestoresUnreadAndDoesNotNavigate() = runBlocking {
         val repo = FakeRepository().apply {
             server += notice(1)

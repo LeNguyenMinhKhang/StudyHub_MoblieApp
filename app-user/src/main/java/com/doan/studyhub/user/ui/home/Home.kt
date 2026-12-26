@@ -32,6 +32,7 @@ import com.doan.studyhub.user.ui.feed.Feed
 import com.doan.studyhub.user.ui.friend.Friend
 import com.doan.studyhub.user.ui.group.Group
 import com.doan.studyhub.user.ui.notification.Notification
+import com.doan.studyhub.user.ui.notification.NotificationDeepLink
 import com.doan.studyhub.user.ui.notification.NotificationViewModel
 import com.doan.studyhub.user.ui.post.Post
 import com.doan.studyhub.user.ui.profile.EditProfileFragment
@@ -41,6 +42,7 @@ import com.doan.studyhub.user.ui.search.SearchFragment
 import com.doan.studyhub.user.ui.settings.Settings
 import com.doan.studyhub.user.ui.subject.Subject
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -225,6 +227,17 @@ class Home : Fragment() {
                     }
                 }
                 launch {
+                    // A tapped activity notification: the center opens its target and reports failures.
+                    NotificationDeepLink.pending.collect { id ->
+                        if (id != null) {
+                            auth.uiState.first { it.isAuthenticated }
+                            NotificationDeepLink.consume(id)
+                            if (childFragmentManager.findFragmentById(R.id.containerMain) !is Notification) openDetail(Notification())
+                            notifications.openFromSystem(id)
+                        }
+                    }
+                }
+                launch {
                     auth.uiState.collect { state ->
                         val profile = state.profile
                         binding.tvDrawerName.text = profile?.displayName?.ifBlank { "Học viên" } ?: "Người dùng"
@@ -242,7 +255,7 @@ class Home : Fragment() {
                     }
                 }
                 launch { avatars.revision.collect { refreshAvatar(auth.uiState.value.profile) } }
-                // Foreground-only private channel; leaving STARTED closes it, re-entry re-subscribes and re-reads.
+                // Foreground-only; re-entry always re-reads.
                 launch { notifications.observeSignals() }
                 launch {
                     notifications.uiState.map { it.unreadCount }.distinctUntilChanged().collect(::showUnreadNotifications)

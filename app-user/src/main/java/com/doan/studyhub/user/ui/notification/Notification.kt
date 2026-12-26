@@ -57,6 +57,7 @@ class Notification : Fragment() {
     override fun onResume() {
         super.onResume()
         viewModel.refresh()
+        ActivityNotifier.clearAll(requireContext())
     }
 
     private fun render(state: NotificationUiState) {

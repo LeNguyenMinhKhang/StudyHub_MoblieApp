@@ -47,6 +47,8 @@
     <string name="friends_accept">Chấp nhận</string>
     <string name="friends_decline">Từ chối</string>
     <string name="notification_title">Thông báo</string>
+    <string name="activity_notification_channel">Hoạt động</string>
+    <string name="activity_notification_channel_desc">Lời mời kết bạn, lượt thích, bình luận và bài mới trong môn học theo dõi</string>
     <string name="notification_mark_all_read">Đánh dấu đã đọc</string>
     <string name="notification_empty">Bạn chưa có thông báo nào.</string>
     <string name="notification_unread">Chưa đọc</string>

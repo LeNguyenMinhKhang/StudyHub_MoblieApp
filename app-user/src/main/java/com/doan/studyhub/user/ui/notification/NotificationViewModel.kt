@@ -11,6 +11,7 @@ import com.doan.studyhub.core.data.repository.NotificationRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -46,10 +47,14 @@ sealed interface NotificationEvent {
  * notification center read the same [uiState]. Realtime signals only request a
  * re-read; the server snapshot is always authoritative.
  */
-class NotificationViewModel @JvmOverloads constructor(
-    private val repository: NotificationRepository = NotificationRepository(),
-    private val externalScope: CoroutineScope? = null
+class NotificationViewModel(
+    private val repository: NotificationRepository,
+    private val externalScope: CoroutineScope? = null,
+    private val signals: () -> Flow<NotificationSignal> = repository::signals
 ) : ViewModel() {
+    /** Used by the app: shares one channel with the background notifier. */
+    constructor() : this(NotificationRepository(), signals = { NotificationSignals.shared })
+
     private val scope get() = externalScope ?: viewModelScope
     private val mutable = MutableStateFlow(NotificationUiState())
     val uiState = mutable.asStateFlow()
@@ -70,10 +75,10 @@ class NotificationViewModel @JvmOverloads constructor(
 
     init { scope.launch { repository.sessionChanges().collect { syncSession() } } }
 
-    /** Runs while Home is in the foreground; cancelling it closes the channel. */
+    /** Runs while Home is in the foreground. */
     suspend fun observeSignals() {
         refresh() // foreground re-entry always re-reads, even if the channel never joins
-        repository.signals().collect { signal ->
+        signals().collect { signal ->
             if (signal != NotificationSignal.Disconnected) refresh()
         }
     }
@@ -142,14 +147,23 @@ class NotificationViewModel @JvmOverloads constructor(
 
     fun open(item: AppNotification) {
         if (!syncSession()) return
+        openTarget(item.id, optimistic = !item.isRead && applyLocalRead(setOf(item.id)) > 0)
+    }
+
+    /** Opens a notification tapped outside the app; its row may not be loaded here yet. */
+    fun openFromSystem(id: String) {
+        if (syncSession()) openTarget(id, optimistic = false, refreshAfter = true)
+    }
+
+    private fun openTarget(id: String, optimistic: Boolean, refreshAfter: Boolean = false) {
         val mySession = session
-        val optimistic = !item.isRead && applyLocalRead(setOf(item.id)) > 0
         scope.launch {
-            val result = repository.open(item.id)
+            val result = repository.open(id)
             if (mySession != session) return@launch
             when (result) {
                 is ApiResponse.Success -> {
-                    if (optimistic) confirmOverrides(setOf(item.id))
+                    if (optimistic) confirmOverrides(setOf(id))
+                    if (refreshAfter) refresh()
                     // Navigate with the server-authorized target, not cached row data.
                     val event = result.data.postId?.let(NotificationEvent::OpenPost)
                         ?: result.data.actorId?.let(NotificationEvent::OpenProfile)
@@ -157,7 +171,7 @@ class NotificationViewModel @JvmOverloads constructor(
                 }
                 is ApiResponse.Failure -> {
                     // Never keep a read state the server did not confirm; re-read authoritative data.
-                    if (optimistic) revertLocalRead(setOf(item.id))
+                    if (optimistic) revertLocalRead(setOf(id))
                     mutable.update { it.copy(message = result.error.message) }
                     refresh()
                 }

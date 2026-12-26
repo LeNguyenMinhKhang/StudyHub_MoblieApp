@@ -193,6 +193,8 @@ Khi ứng dụng chạy nền, tin nhắn mới hiện thành thông báo hệ t
 * **10.3 Thông báo học tập (`P2`):** Câu trả lời được chọn là hay nhất; số thông báo chưa đọc trên thanh đầu trang.
 * **10.4 Bài mới trong môn học (`P3`):** Khi môn đang theo dõi có bài viết hoặc tài liệu mới.
 
+Khi ứng dụng chạy nền, các thông báo trên cũng hiện thành thông báo hệ thống; chạm vào sẽ mở nội dung liên quan. Ứng dụng đã đóng hẳn thì không nhận được.
+
 ### 11. Cài đặt
 * **11.1 Giao diện (`P2`):** Chế độ Sáng / Tối, *đang hoàn thiện*.
 * **11.2 Tài khoản (`P2`):** Đổi mật khẩu; bật tắt thông báo kết bạn, lượt thích, bình luận.
