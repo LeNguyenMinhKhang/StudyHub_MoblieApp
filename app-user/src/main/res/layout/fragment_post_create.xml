@@ -395,7 +395,7 @@
                             android:contentDescription="Thêm ảnh"
                             android:padding="6dp"
                             android:src="@drawable/ic_image"
-                            app:tint="#16A34A" />
+                            app:tint="@color/primary" />
 
                         <ImageView
                             android:id="@+id/btnPickDocument"
@@ -406,7 +406,7 @@
                             android:contentDescription="Thêm tài liệu"
                             android:padding="6dp"
                             android:src="@drawable/ic_folder"
-                            app:tint="#2563EB" />
+                            app:tint="@color/primary" />
 
                         <ImageView
                             android:id="@+id/btnPickSubject"

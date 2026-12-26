@@ -117,14 +117,17 @@
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/ivMessageImage"
-            android:layout_width="228dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
             android:adjustViewBounds="true"
-            android:maxHeight="280dp"
-            android:scaleType="centerCrop"
+            android:contentDescription="@string/chat_image_desc"
+            android:maxWidth="240dp"
+            android:maxHeight="320dp"
+            android:scaleType="fitCenter"
             android:visibility="gone"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Large"
+            app:strokeColor="@color/border_subtle"
+            app:strokeWidth="1dp"
             tools:src="@drawable/logo1" />
 
         <LinearLayout

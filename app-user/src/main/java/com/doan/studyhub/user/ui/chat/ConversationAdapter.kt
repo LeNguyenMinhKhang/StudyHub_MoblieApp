@@ -1,7 +1,6 @@
 
 package com.doan.studyhub.user.ui.chat
 
-import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
@@ -12,9 +11,7 @@ import com.bumptech.glide.Glide
 import com.doan.studyhub.core.data.model.ConversationSummary
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.ItemConversationBinding
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
+import com.doan.studyhub.user.ui.common.TimeText
 
 class ConversationAdapter(
     private val onItemClick: (ConversationSummary) -> Unit,
@@ -53,7 +50,7 @@ class ConversationAdapter(
             }
 
             // Thời gian tin nhắn cuối
-            binding.tvTime.text = formatRelativeTime(item.lastMessageAt)
+            binding.tvTime.text = TimeText.relative(item.lastMessageAt)
 
             // Số tin nhắn chưa đọc & kiểu chữ
             val isUnread = item.unreadCount > 0
@@ -77,11 +74,11 @@ class ConversationAdapter(
                 )
             }
 
-            // Avatar cá nhân, hoặc chữ cái đầu của tên nhóm khi là hội thoại nhóm học tập
+            // Avatar, hoặc chữ cái đầu của tên khi chưa có ảnh (giống trong khung chat)
             val isGroup = item.studyGroupId != null
             binding.viewOnlineDot.isVisible = !isGroup && item.peerIsOnline
 
-            val fallback = if (isGroup) InitialsAvatarDrawable(item.title) else binding.root.context.getDrawable(R.drawable.ic_person)
+            val fallback = InitialsAvatarDrawable(item.title)
             Glide.with(binding.root)
                 .load(item.avatarUrl)
                 .circleCrop()
@@ -95,33 +92,6 @@ class ConversationAdapter(
             binding.root.setOnLongClickListener {
                 onItemLongClick(item)
                 true
-            }
-        }
-
-        private fun formatRelativeTime(createdAt: String?): String {
-            if (createdAt.isNullOrBlank()) return ""
-
-            return try {
-                val parser = SimpleDateFormat(
-                    "yyyy-MM-dd'T'HH:mm:ss",
-                    Locale.US
-                ).apply {
-                    timeZone = TimeZone.getTimeZone("UTC")
-                }
-
-                val millis = parser.parse(createdAt.take(19))?.time
-                    ?: return ""
-
-                DateUtils.getRelativeTimeSpanString(
-                    millis,
-                    System.currentTimeMillis(),
-                    DateUtils.MINUTE_IN_MILLIS,
-                    DateUtils.FORMAT_ABBREV_RELATIVE
-                ).toString()
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                ""
             }
         }
     }

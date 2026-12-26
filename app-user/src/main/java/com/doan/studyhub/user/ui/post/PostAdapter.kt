@@ -20,6 +20,7 @@ import com.doan.studyhub.core.data.model.Profile
 import com.doan.studyhub.core.data.repository.AuthRepository
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.ItemPostBinding
+import com.doan.studyhub.user.ui.common.TimeText
 import com.doan.studyhub.user.ui.profile.AvatarImageLoader
 import androidx.appcompat.app.AlertDialog
 import com.doan.studyhub.core.data.model.PostReactionSummary
@@ -207,7 +208,7 @@ class PostAdapter(
             }
 
             binding.tvPostAuthorName.text = authorName
-            binding.tvPostTime.text = post.createdAt?.take(10) ?: ""
+            binding.tvPostTime.text = TimeText.date(post.createdAt)
 
             // Visibility Icon
             val (category, visibility) =

@@ -1,6 +1,5 @@
 package com.doan.studyhub.user.ui.notification
 
-import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -13,10 +12,8 @@ import com.doan.studyhub.core.data.model.AppNotification
 import com.doan.studyhub.core.data.model.NotificationTemplates
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.ItemNotificationBinding
+import com.doan.studyhub.user.ui.common.TimeText
 import com.doan.studyhub.user.ui.profile.AvatarImageLoader
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
 
 class NotificationAdapter(
     private val fragment: Fragment,
@@ -35,7 +32,7 @@ class NotificationAdapter(
             val name = item.actor?.displayName?.takeIf { it.isNotBlank() } ?: context.getString(R.string.notification_someone)
             val text = context.getString(message(item), name)
             binding.tvNotificationText.text = text
-            binding.tvNotificationTime.text = relativeTime(item.createdAt)
+            binding.tvNotificationTime.text = TimeText.relative(item.createdAt)
             binding.viewUnreadDot.isVisible = !item.isRead
             binding.root.contentDescription = if (item.isRead) text else context.getString(R.string.notification_unread_item, text)
             binding.root.setCardBackgroundColor(
@@ -55,13 +52,6 @@ class NotificationAdapter(
         "like" -> R.string.notification_like
         "new_post" -> R.string.notification_new_post
         else -> R.string.notification_comment
-    }
-
-    private fun relativeTime(createdAt: String): String {
-        // Supabase serializes timestamptz in UTC; minSdk 24 has no java.time without desugaring.
-        val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
-        val millis = runCatching { parser.parse(createdAt.take(19))?.time }.getOrNull() ?: return ""
-        return DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
     }
 
     private object Diff : DiffUtil.ItemCallback<AppNotification>() {

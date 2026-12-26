@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F7F6">
+    android:background="@color/background_light">
 
     <!-- Messenger-style header: back, avatar, title + subtitle, action icons -->
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -403,8 +403,7 @@
         android:id="@+id/layoutBottomInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface_light"
-        android:elevation="6dp"
+        android:background="@drawable/bg_chat_input_bar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="6dp"

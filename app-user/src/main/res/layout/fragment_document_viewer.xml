@@ -21,7 +21,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_arrow_back"
             android:contentDescription="@string/group_back"
-            app:tint="#1E293B" />
+            app:tint="@color/text_primary" />
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="0dp"
@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#1E293B"
+            android:textColor="@color/text_primary"
             android:maxLines="1"
             android:ellipsize="end"
             android:accessibilityHeading="true"
@@ -39,7 +39,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="13sp"
-            android:textColor="#64748B"
+            android:textColor="@color/text_secondary"
             android:accessibilityLiveRegion="polite" />
     </LinearLayout>
 
@@ -69,7 +69,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="#EEF2FF"
+        android:background="@color/primary_container"
         android:paddingHorizontal="8dp"
         android:visibility="gone">
         <LinearLayout
@@ -172,7 +172,7 @@
             android:id="@+id/page"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#E5E7EB"
+            android:background="@color/border_subtle"
             android:contentDescription="@string/doc_viewer_desc" />
 
         <!-- Floating Top Page Indicator Pill -->
@@ -234,7 +234,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_visibility"
                 android:contentDescription="@string/doc_tool_view"
-                app:tint="#0F172A" />
+                app:tint="@color/text_primary" />
 
             <ImageButton
                 android:id="@+id/toolInk"
@@ -243,7 +243,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_edit"
                 android:contentDescription="@string/doc_tool_ink"
-                app:tint="#64748B" />
+                app:tint="@color/text_secondary" />
 
             <ImageButton
                 android:id="@+id/toolHighlight"
@@ -252,7 +252,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_highlight"
                 android:contentDescription="@string/doc_tool_highlight"
-                app:tint="#64748B" />
+                app:tint="@color/text_secondary" />
 
             <ImageButton
                 android:id="@+id/toolNote"
@@ -261,7 +261,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_note"
                 android:contentDescription="@string/doc_tool_note"
-                app:tint="#64748B" />
+                app:tint="@color/text_secondary" />
 
             <ImageButton
                 android:id="@+id/toolSelect"
@@ -270,7 +270,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_touch"
                 android:contentDescription="@string/doc_tool_select"
-                app:tint="#64748B" />
+                app:tint="@color/text_secondary" />
 
             <ImageButton
                 android:id="@+id/btnUndo"
@@ -279,7 +279,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_undo"
                 android:contentDescription="@string/doc_undo"
-                app:tint="#64748B" />
+                app:tint="@color/text_secondary" />
 
             <ImageButton
                 android:id="@+id/btnMore"
@@ -288,7 +288,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_more_vert"
                 android:contentDescription="@string/doc_more"
-                app:tint="#0F172A" />
+                app:tint="@color/text_primary" />
         </LinearLayout>
 
         <!-- Hidden legacy/overflow buttons retained for ViewBinding compatibility -->

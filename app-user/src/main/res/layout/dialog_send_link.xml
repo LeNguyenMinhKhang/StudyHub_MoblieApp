@@ -10,7 +10,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilLinkUrl"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        style="@style/OutlinedField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/chat_link_url_hint"
@@ -28,7 +28,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilLinkTitle"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        style="@style/OutlinedField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"

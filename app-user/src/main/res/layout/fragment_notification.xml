@@ -12,18 +12,17 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingTop="16dp"
+        android:paddingTop="12dp"
         android:paddingEnd="16dp">
 
         <TextView
+            style="@style/ScreenTitle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:accessibilityHeading="true"
-            android:text="@string/notification_title"
-            android:textColor="@color/primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:minHeight="40dp"
+            android:gravity="center_vertical"
+            android:text="@string/notification_title" />
 
         <Button
             android:id="@+id/btnMarkAllRead"
@@ -39,7 +38,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="2dp"
         app:checkedButton="@id/btnFilterAll"
         app:selectionRequired="true"
         app:singleSelection="true">
@@ -49,6 +48,9 @@
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textColor="@color/toggle_text"
+            app:backgroundTint="@color/toggle_background"
+            app:strokeColor="@color/border_subtle"
             android:text="@string/notification_filter_all" />
 
         <com.google.android.material.button.MaterialButton
@@ -56,6 +58,9 @@
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textColor="@color/toggle_text"
+            app:backgroundTint="@color/toggle_background"
+            app:strokeColor="@color/border_subtle"
             android:text="@string/notification_filter_unread" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -126,7 +131,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:padding="12dp" />
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp" />
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <Button

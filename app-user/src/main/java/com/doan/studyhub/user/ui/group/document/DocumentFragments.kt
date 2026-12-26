@@ -1,6 +1,7 @@
 package com.doan.studyhub.user.ui.group.document
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
@@ -9,16 +10,19 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
 import android.text.InputType
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -50,6 +54,7 @@ import com.doan.studyhub.user.ui.group.call.CallSessionManager
 import com.doan.studyhub.user.ui.group.call.CallSessionState
 import com.doan.studyhub.user.ui.group.call.GroupCallFragment
 import com.doan.studyhub.user.ui.home.Home
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -91,11 +96,14 @@ private class DocumentAdapter(private val versions: Boolean, private val click: 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         Holder(ItemStudyGroupBinding.inflate(LayoutInflater.from(parent.context), parent, false).apply {
             // The shared group card hides these by default; without them a document cannot be opened.
-            ivAvatar.isVisible = false
+            ivAvatar.setBackgroundResource(R.drawable.bg_avatar_circle)
+            ivAvatar.setImageResource(R.drawable.ic_assignment)
+            ivAvatar.scaleType = ImageView.ScaleType.CENTER
+            ivAvatar.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(root.context, R.color.primary))
             subtitle.isVisible = true
             dividerActions.isVisible = true
             layoutActionsRow.isVisible = true
-            // Up to four actions with long labels: stack them instead of squeezing them into one line.
+            // Up to four actions with long labels: two per line instead of squeezing them into one.
             actions.orientation = LinearLayout.VERTICAL
             actions.layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT
         })
@@ -110,12 +118,31 @@ private class DocumentAdapter(private val versions: Boolean, private val click: 
             val list = if (versions) listOf(DocumentAction.OPEN)
                 else listOfNotNull(DocumentAction.OPEN, DocumentAction.VERSIONS,
                     DocumentAction.NEW_VERSION.takeIf { row.canManage }, DocumentAction.ARCHIVE.takeIf { row.canManage })
-            list.forEach { action ->
-                actions.addView(Button(context).apply {
+            val density = context.resources.displayMetrics.density
+            var line = LinearLayout(context)
+            list.forEachIndexed { index, action ->
+                if (index % 2 == 0) {
+                    line = LinearLayout(context)
+                    actions.addView(line, LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                }
+                val primary = action == DocumentAction.OPEN
+                line.addView(MaterialButton(context).apply {
+                    isAllCaps = false
+                    textSize = 13f
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding((8 * density).toInt(), 0, (8 * density).toInt(), 0)
+                    backgroundTintList = ColorStateList.valueOf(
+                        ContextCompat.getColor(context, if (primary) R.color.primary else R.color.primary_container))
+                    setTextColor(ContextCompat.getColor(context, if (primary) R.color.on_primary else R.color.primary))
                     setText(if (state.busy == row.id && action == DocumentAction.ARCHIVE) R.string.group_saving else action.label)
                     contentDescription = context.getString(R.string.doc_action_for, context.getString(action.label), row.title)
                     isEnabled = state.busy == null && !state.loading
+                    alpha = if (isEnabled) 1f else 0.5f
                     setOnClickListener { click(row, action) }
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (index % 2 == 1) marginStart = (8 * density).toInt()
                 })
             }
         }
