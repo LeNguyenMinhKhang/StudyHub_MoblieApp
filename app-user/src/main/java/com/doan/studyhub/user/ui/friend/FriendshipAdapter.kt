@@ -1,7 +1,9 @@
 package com.doan.studyhub.user.ui.friend
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.DiffUtil
@@ -12,6 +14,7 @@ import com.doan.studyhub.core.data.model.FriendshipListItem
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.ItemFriendshipBinding
 import com.doan.studyhub.user.ui.profile.AvatarImageLoader
+import com.google.android.material.button.MaterialButton
 
 data class FriendRow(val item: FriendshipListItem, val busy: Boolean, val locked: Boolean, val error: String?) {
     val actions: List<FriendshipAction> get() = when {
@@ -50,10 +53,22 @@ class FriendshipAdapter(
                 button.isEnabled = action != null && !row.busy && !row.locked
                 if (action != null) {
                     button.setText(label(action))
+                    styleButton(button, action)
                     button.setOnClickListener { onAction(row.item, action) }
                 }
             }
         }
+    }
+
+    /** Only the positive action is prominent; removing or declining stays quiet. */
+    private fun styleButton(button: MaterialButton, action: FriendshipAction) {
+        val positive = action == FriendshipAction.ACCEPT || action == FriendshipAction.SEND
+        val context = button.context
+        button.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(context, if (positive) R.color.primary else R.color.primary_container)
+        )
+        button.setTextColor(ContextCompat.getColor(context, if (positive) R.color.on_primary else R.color.primary))
+        button.alpha = if (button.isEnabled) 1f else 0.5f
     }
 
     private fun label(action: FriendshipAction) = when (action) {

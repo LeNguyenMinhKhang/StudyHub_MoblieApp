@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.doan.studyhub.core.data.model.ChatMessage
 import com.doan.studyhub.core.data.model.MessageSender
 import com.doan.studyhub.user.R
@@ -117,7 +116,6 @@ class MessageAdapter(
     inner class SentViewHolder(private val binding: ItemMessageSentBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: ChatItem.Bubble) {
             val message = item.message
-            val context = binding.root.context
             bindContent(
                 message = message,
                 isMine = true,
@@ -130,7 +128,7 @@ class MessageAdapter(
                 tvLinkTitle = binding.tvLinkTitle,
                 tvLinkUrl = binding.tvLinkUrl
             )
-            binding.bubbleContainer.background = BubbleShapes.background(context, true, item.position)
+            styleBubble(binding.bubbleContainer, binding.tvTime, item)
             binding.root.updatePadding(top = topPadding(binding.root, item.position))
 
             bindTimeAndHighlights(
@@ -186,7 +184,7 @@ class MessageAdapter(
                 tvLinkTitle = binding.tvLinkTitle,
                 tvLinkUrl = binding.tvLinkUrl
             )
-            binding.bubbleContainer.background = BubbleShapes.background(context, false, item.position)
+            styleBubble(binding.bubbleContainer, binding.tvTime, item)
             binding.root.updatePadding(top = topPadding(binding.root, item.position))
 
             bindTimeAndHighlights(
@@ -215,6 +213,35 @@ class MessageAdapter(
                 binding.ivAvatar.contentDescription = null
             }
         }
+    }
+
+    /** Images stand on their own; every other message sits inside a filled bubble. */
+    private fun styleBubble(bubble: View, tvTime: TextView, item: ChatItem.Bubble) {
+        val context = bubble.context
+        val density = context.resources.displayMetrics.density
+        val bare = isImageMessage(item.message)
+        bubble.background = if (bare) null else BubbleShapes.background(context, item.isMine, item.position)
+        val horizontal = if (bare) 0 else (13 * density).toInt()
+        val vertical = if (bare) 0 else (9 * density).toInt()
+        bubble.setPadding(horizontal, vertical, horizontal, vertical)
+        tvTime.setTextColor(
+            if (item.isMine && !bare) SENT_TIME_COLOR else ContextCompat.getColor(context, R.color.text_muted)
+        )
+    }
+
+    private fun isImageMessage(message: ChatMessage): Boolean =
+        !message.isRecalled && message.type == "image" && !message.fileUrl.isNullOrBlank()
+
+    /** Scales the whole picture into the box, so tall and wide images are never cropped. */
+    private fun loadImage(view: ImageView, url: String?) {
+        val density = view.resources.displayMetrics.density
+        Glide.with(view)
+            .load(url)
+            .override((MAX_IMAGE_WIDTH_DP * density).toInt(), (MAX_IMAGE_HEIGHT_DP * density).toInt())
+            .fitCenter()
+            .placeholder(R.drawable.bg_chat_image_placeholder)
+            .error(R.drawable.bg_chat_image_placeholder)
+            .into(view)
     }
 
     private fun bindTimeAndHighlights(
@@ -311,7 +338,7 @@ class MessageAdapter(
             ContextCompat.getColor(context, if (isMine) R.color.on_primary else R.color.text_primary)
         )
 
-        val isImage = message.type == "image" && !message.fileUrl.isNullOrBlank()
+        val isImage = isImageMessage(message)
         val isDocument = (message.type == "document" || message.type == "file") && !message.fileUrl.isNullOrBlank()
         val isLinkMessage = message.type == "link" && !message.fileUrl.isNullOrBlank()
         val embeddedUrl = if (!isImage && !isDocument && !isLinkMessage) extractFirstUrl(message.content) else null
@@ -342,7 +369,7 @@ class MessageAdapter(
         }
 
         if (isImage) {
-            Glide.with(ivImage).load(message.fileUrl).transform(RoundedCorners(24)).into(ivImage)
+            loadImage(ivImage, message.fileUrl)
             ivImage.setOnClickListener {
                 if (selectionMode) onMessageSelectToggle(message) else message.fileUrl?.let(onImageClick)
             }
@@ -383,6 +410,9 @@ class MessageAdapter(
         const val VIEW_SENT = 1
         const val VIEW_RECEIVED = 2
         const val VIEW_TIME = 3
+        const val MAX_IMAGE_WIDTH_DP = 240
+        const val MAX_IMAGE_HEIGHT_DP = 320
+        const val SENT_TIME_COLOR = 0xD0FFFFFF.toInt()
     }
 
     private object DiffCallback : DiffUtil.ItemCallback<ChatItem>() {

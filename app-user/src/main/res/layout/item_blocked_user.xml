@@ -4,8 +4,8 @@
     android:id="@+id/layoutBlockedUser"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    android:background="@drawable/bg_comment_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_card_outlined"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="14dp">
@@ -17,7 +17,7 @@
         android:background="@drawable/bg_avatar_circle"
         android:contentDescription="Ảnh đại diện"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_avatar_circle" />
+        android:src="@drawable/ic_person" />
 
     <LinearLayout
         android:id="@+id/layoutBlockedPeer"
@@ -52,7 +52,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/design_default_color_error"
+            android:textColor="@color/error"
             android:textSize="12sp"
             android:visibility="gone" />
 
@@ -67,13 +67,9 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnUnblock"
+        style="@style/RowButton"
         android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:minWidth="0dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:text="Bỏ chặn"
-        android:textAllCaps="false"
-        android:textSize="12sp" />
+        android:layout_height="wrap_content"
+        android:text="Bỏ chặn" />
 
 </LinearLayout>

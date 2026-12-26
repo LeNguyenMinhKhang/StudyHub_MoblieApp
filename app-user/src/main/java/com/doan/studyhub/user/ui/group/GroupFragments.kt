@@ -197,7 +197,9 @@ private class GroupAdapter(private val click: (GroupRow, GroupAction) -> Unit) :
         root.isClickable = canOpenCard
         root.setOnClickListener(if (canOpenCard) View.OnClickListener { click(row, GroupAction.OPEN) } else null)
 
-        val hasActions = row.actions.isNotEmpty()
+        // The whole card already opens the group, so it needs no separate "open" button.
+        val rowActions = if (section == GroupSection.GROUPS) row.actions - GroupAction.OPEN else row.actions
+        val hasActions = rowActions.isNotEmpty()
         dividerActions.isVisible = hasActions
         layoutActionsRow.isVisible = hasActions
         actions.removeAllViews()
@@ -215,21 +217,21 @@ private class GroupAdapter(private val click: (GroupRow, GroupAction) -> Unit) :
         tvActionHint.isVisible = hintRes != null
         hintRes?.let { tvActionHint.setText(it) }
 
-        val fullWidthSplit = hintRes == null && row.actions.size > 1
+        val fullWidthSplit = hintRes == null && rowActions.size > 1
         (actions.layoutParams as? LinearLayout.LayoutParams)?.apply {
             width = if (fullWidthSplit) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
         }
 
         val orderedActions = when (section) {
             GroupSection.INCOMING -> listOfNotNull(
-                GroupAction.DECLINE.takeIf { it in row.actions },
-                GroupAction.ACCEPT.takeIf { it in row.actions }
+                GroupAction.DECLINE.takeIf { it in rowActions },
+                GroupAction.ACCEPT.takeIf { it in rowActions }
             )
             GroupSection.MEMBERS -> listOfNotNull(
-                GroupAction.TRANSFER.takeIf { it in row.actions },
-                GroupAction.REMOVE.takeIf { it in row.actions }
+                GroupAction.TRANSFER.takeIf { it in rowActions },
+                GroupAction.REMOVE.takeIf { it in rowActions }
             )
-            else -> row.actions
+            else -> rowActions
         }
 
         orderedActions.forEachIndexed { index, action ->

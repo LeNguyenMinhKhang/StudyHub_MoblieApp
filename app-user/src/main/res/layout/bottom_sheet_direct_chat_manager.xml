@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/surface_light"
     android:orientation="vertical"
     android:paddingBottom="16dp">
 
@@ -76,14 +75,10 @@
 
         <Button
             android:id="@+id/btnViewProfile"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/RowButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="36dp"
-            android:text="@string/chat_view_profile"
-            android:textColor="@color/primary"
-            android:textSize="12sp"
-            app:strokeColor="@color/border_subtle" />
+            android:text="@string/chat_view_profile" />
     </LinearLayout>
 
     <View
@@ -137,7 +132,7 @@
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipAll"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/FilterChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
@@ -145,21 +140,21 @@
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipImages"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/FilterChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/chat_filter_images" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipDocuments"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/FilterChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/chat_filter_documents" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipLinks"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/FilterChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/chat_filter_links" />

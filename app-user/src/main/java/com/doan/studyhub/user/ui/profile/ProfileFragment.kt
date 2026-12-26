@@ -22,6 +22,7 @@ import com.doan.studyhub.core.data.repository.AvatarRepository
 import com.doan.studyhub.core.data.repository.PostRepository
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.FragmentProfileBinding
+import com.doan.studyhub.user.ui.common.TimeText
 import com.doan.studyhub.user.ui.auth.AuthViewModel
 import com.doan.studyhub.user.ui.block.BlockUiState
 import com.doan.studyhub.user.ui.block.BlockViewModel
@@ -519,14 +520,10 @@ class ProfileFragment : Fragment() {
                     ?: getString(R.string.profile_empty_bio)
 
             binding.tvProfileJoined.text =
-                profile.createdAt
-                    ?.take(10)
-                    ?.takeIf {
-                        it.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))
-                    }
-                    ?.let {
-                        getString(R.string.profile_joined, it)
-                    } ?: ""
+                TimeText.date(profile.createdAt)
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { getString(R.string.profile_joined, it) }
+                    ?: ""
 
             binding.btnEditProfile.isVisible = state.isOwner
             binding.btnFindProfile.isVisible = state.isOwner

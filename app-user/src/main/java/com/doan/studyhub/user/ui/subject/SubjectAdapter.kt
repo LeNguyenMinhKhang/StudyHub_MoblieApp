@@ -1,11 +1,13 @@
 
 package com.doan.studyhub.user.ui.subject
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.doan.studyhub.core.data.model.Subject
 import com.doan.studyhub.user.R
@@ -58,10 +60,21 @@ class SubjectAdapter(
         } else {
             "Theo dõi"
         }
+        styleFollowButton(holder.followButton, isFollowed)
 
         holder.followButton.setOnClickListener {
             onFollowClick(subject)
         }
+    }
+
+    private fun styleFollowButton(button: Button, isFollowed: Boolean) {
+        val context = button.context
+        button.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(context, if (isFollowed) R.color.primary_container else R.color.primary)
+        )
+        button.setTextColor(
+            ContextCompat.getColor(context, if (isFollowed) R.color.primary else R.color.on_primary)
+        )
     }
 
     override fun getItemCount(): Int = subjects.size

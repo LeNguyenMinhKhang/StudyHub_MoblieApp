@@ -96,4 +96,5 @@
     <string name="group_no_subject">Không gắn môn học</string>
     <string name="group_summary_no_subject">%1$d thành viên · %2$s</string>
     <string name="group_create_icon">Tạo nhóm mới</string>
+    <string name="chat_image_desc">Hình ảnh trong tin nhắn</string>
 </resources>

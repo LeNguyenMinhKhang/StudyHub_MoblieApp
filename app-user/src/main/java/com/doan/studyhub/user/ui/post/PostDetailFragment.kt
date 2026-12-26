@@ -24,6 +24,7 @@ import com.doan.studyhub.core.data.repository.PostRepository
 import com.doan.studyhub.core.data.remote.ProfileRemoteDataSource
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.FragmentPostDetailBinding
+import com.doan.studyhub.user.ui.common.TimeText
 import com.doan.studyhub.user.ui.home.Home
 import com.doan.studyhub.user.ui.profile.AvatarImageLoader
 import com.doan.studyhub.user.ui.profile.ProfileFragment
@@ -214,7 +215,7 @@ class PostDetailFragment : Fragment() {
         }
 
         binding.tvDetailAuthorName.text = authorName
-        binding.tvDetailPostTime.text = post.createdAt?.take(10) ?: ""
+        binding.tvDetailPostTime.text = TimeText.date(post.createdAt)
 
         val (category, visibility) =
             com.doan.studyhub.core.data.model.PostTypeUtils.parse(post.type)
@@ -240,19 +241,28 @@ class PostDetailFragment : Fragment() {
             com.doan.studyhub.core.data.model.PostTypeUtils.CATEGORY_QUESTION -> {
                 binding.tvDetailTypeBadge.isVisible = true
                 binding.tvDetailTypeBadge.text = "Hỏi đáp"
-                binding.tvDetailTypeBadge.setBackgroundResource(R.drawable.bg_urgent_pill)
+                binding.tvDetailTypeBadge.setBackgroundResource(R.drawable.bg_post_type_question)
+                binding.tvDetailTypeBadge.setTextColor(
+                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.error)
+                )
             }
 
             com.doan.studyhub.core.data.model.PostTypeUtils.CATEGORY_DOCUMENT -> {
                 binding.tvDetailTypeBadge.isVisible = true
                 binding.tvDetailTypeBadge.text = "Tài liệu"
-                binding.tvDetailTypeBadge.setBackgroundResource(R.drawable.bg_success_box)
+                binding.tvDetailTypeBadge.setBackgroundResource(R.drawable.bg_post_type_document)
+                binding.tvDetailTypeBadge.setTextColor(
+                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.on_secondary_container)
+                )
             }
 
             com.doan.studyhub.core.data.model.PostTypeUtils.CATEGORY_KNOWLEDGE -> {
                 binding.tvDetailTypeBadge.isVisible = true
                 binding.tvDetailTypeBadge.text = "Kiến thức"
-                binding.tvDetailTypeBadge.setBackgroundResource(R.drawable.bg_streak_pill)
+                binding.tvDetailTypeBadge.setBackgroundResource(R.drawable.bg_post_type_knowledge)
+                binding.tvDetailTypeBadge.setTextColor(
+                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.on_accent)
+                )
             }
 
             else -> {
