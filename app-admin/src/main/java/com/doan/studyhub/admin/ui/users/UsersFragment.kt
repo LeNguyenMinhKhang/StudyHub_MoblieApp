@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -16,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.doan.studyhub.admin.MainActivity
 import com.doan.studyhub.admin.databinding.FragmentUsersBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -61,8 +61,8 @@ class UsersFragment : Fragment() {
 
     private fun setupRoleTabs() {
         binding.tabUserRoles.apply {
-            addTab(newTab().setText("User"))
-            addTab(newTab().setText("Admin"))
+            addTab(newTab().setText("Người dùng"))
+            addTab(newTab().setText("Quản trị viên"))
             selectTab(getTabAt(0))
 
             addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -150,22 +150,22 @@ class UsersFragment : Fragment() {
     }
 
     private fun showBanConfirmation(userId: String, userName: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Ban người dùng")
-            .setMessage("Bạn có chắc muốn ban tài khoản \"$userName\" không?")
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Khóa tài khoản")
+            .setMessage("Bạn có chắc muốn khóa tài khoản \"$userName\" không?")
             .setNegativeButton("Hủy", null)
-            .setPositiveButton("Ban") { _, _ ->
+            .setPositiveButton("Khóa") { _, _ ->
                 viewModel.banUser(userId)
             }
             .show()
     }
 
     private fun showUnbanConfirmation(userId: String, userName: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Gỡ ban người dùng")
-            .setMessage("Bạn có chắc muốn gỡ ban tài khoản \"$userName\" không?")
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Mở khóa tài khoản")
+            .setMessage("Bạn có chắc muốn mở khóa tài khoản \"$userName\" không?")
             .setNegativeButton("Hủy", null)
-            .setPositiveButton("Gỡ ban") { _, _ ->
+            .setPositiveButton("Mở khóa") { _, _ ->
                 viewModel.unbanUser(userId)
             }
             .show()
@@ -277,8 +277,8 @@ class UsersFragment : Fragment() {
 
     private fun updateUserCount() {
         val roleLabel =
-            if (viewModel.selectedRole.value == "admin") "Admin"
-            else "User"
+            if (viewModel.selectedRole.value == "admin") "quản trị viên"
+            else "người dùng"
 
         binding.tvUserCount.text =
             "Danh sách $roleLabel (${viewModel.users.value.size})"

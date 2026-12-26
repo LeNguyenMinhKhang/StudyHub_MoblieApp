@@ -28,7 +28,7 @@
     <!-- Typography & Borders -->
     <color name="text_primary">#0F2D27</color>
     <color name="text_secondary">#4A6B63</color>
-    <color name="text_muted">#7A9A92</color>
+    <color name="text_muted">#617F77</color>
     <color name="border_subtle">#DFECE7</color>
     <color name="divider">#E8F0ED</color>
 

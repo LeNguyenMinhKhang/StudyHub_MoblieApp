@@ -5,52 +5,33 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/background_light"
-    android:paddingStart="20dp"
-    android:paddingEnd="20dp"
-    android:paddingTop="20dp">
+    android:paddingHorizontal="16dp"
+    android:paddingTop="16dp">
 
-    <!-- Header -->
     <TextView
         android:id="@+id/tvUsersTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Quản lý người dùng"
-        android:textColor="@color/text_primary"
-        android:textSize="24sp"
-        android:textStyle="bold" />
+        style="@style/ScreenTitle"
+        android:text="Quản lý người dùng" />
 
     <TextView
         android:id="@+id/tvUsersSubtitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="Tra cứu, quản lý tài khoản và phân quyền"
-        android:textColor="@color/text_muted"
-        android:textSize="14sp" />
+        style="@style/ScreenSubtitle"
+        android:text="Tra cứu và quản lý tài khoản" />
 
-    <!-- Search -->
     <EditText
         android:id="@+id/etUserSearch"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="20dp"
-        android:background="@drawable/bg_input_field"
+        style="@style/SearchField"
+        android:drawableStart="@drawable/ic_search"
+        android:drawableTint="@color/text_muted"
         android:hint="Tìm theo tên, email hoặc username..."
-        android:imeOptions="actionSearch"
-        android:inputType="text"
-        android:paddingStart="16dp"
-        android:paddingEnd="14dp"
-        android:singleLine="true"
-        android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_muted"
-        android:textSize="14sp" />
+        android:importantForAutofill="no" />
 
     <!-- Role tabs -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabUserRoles"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="8dp"
         android:background="@android:color/transparent"
         app:tabGravity="fill"
         app:tabIndicatorColor="@color/primary"
@@ -60,34 +41,12 @@
         app:tabSelectedTextColor="@color/primary"
         app:tabTextColor="@color/text_muted" />
 
-    <!-- User count -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="10dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="DANH SÁCH TÀI KHOẢN"
-            android:textColor="@color/text_muted"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvUserCount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Danh sách tài khoản (0)"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-    </LinearLayout>
+    <TextView
+        android:id="@+id/tvUserCount"
+        style="@style/SectionTitle"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="6dp"
+        android:text="Danh sách tài khoản" />
 
     <!-- Loading -->
     <ProgressBar
