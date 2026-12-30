@@ -1,7 +1,7 @@
 
 package com.doan.studyhub.user.ui.profile
 
-import com.doan.studyhub.user.ui.report.ReportDialogHelper
+import com.doan.studyhub.user.ui.report.ReportDialogFragment
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,8 +18,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.doan.studyhub.core.data.model.FriendshipAction
 import com.doan.studyhub.core.data.model.FriendshipState
-import com.doan.studyhub.core.data.repository.AvatarRepository
-import com.doan.studyhub.core.data.repository.PostRepository
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.FragmentProfileBinding
 import com.doan.studyhub.user.ui.common.TimeText
@@ -33,8 +31,8 @@ import com.doan.studyhub.user.ui.home.Home
 import com.doan.studyhub.user.ui.post.PostAdapter
 import com.doan.studyhub.user.ui.post.PostCreateFragment
 import com.doan.studyhub.user.ui.post.PostDetailFragment
+import com.doan.studyhub.user.ui.post.bindPostActions
 import com.doan.studyhub.user.ui.subject.SubjectDetailFragment
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
@@ -47,9 +45,8 @@ class ProfileFragment : Fragment() {
     private val block: BlockViewModel by viewModels()
     private val auth: AuthViewModel by activityViewModels()
 
-    private val postRepository = PostRepository()
+    private val profilePosts: ProfilePostsViewModel by viewModels()
 
-    private lateinit var avatars: AvatarRepository
     private lateinit var postAdapter: PostAdapter
 
     private val targetId: String?
@@ -69,7 +66,6 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, state: Bundle?) {
         super.onViewCreated(view, state)
 
-        avatars = AvatarRepository(requireContext())
         setupPostAdapter()
         setupListeners()
         observeViewModels()
@@ -156,7 +152,7 @@ class ProfileFragment : Fragment() {
             val userId = profile?.id
 
             if (!userId.isNullOrBlank()) {
-                ReportDialogHelper.show(
+                ReportDialogFragment.show(
                     fragment = this,
                     targetType = "user",
                     targetId = userId,
@@ -217,11 +213,7 @@ class ProfileFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                avatars.revision.collect {
-                    viewModel.uiState.value.profile?.let {
-                        showAvatar(it.id, it.avatarUrl)
-                    }
-                }
+                profilePosts.uiState.collect(::renderPosts)
             }
         }
 
@@ -231,7 +223,6 @@ class ProfileFragment : Fragment() {
                     auth.uiState.collect { state ->
                         state.profile?.let {
                             viewModel.updateOwn(it)
-                            postAdapter.updateCurrentUserId(it.id, it)
                         }
                     }
                 }
@@ -241,14 +232,8 @@ class ProfileFragment : Fragment() {
 
     private fun setupPostAdapter() {
 
-        val currentUserId = auth.uiState.value.profile?.id
-            ?: com.doan.studyhub.core.data.repository.AuthRepository()
-                .getCurrentUserIdSync()
-
         postAdapter = PostAdapter(
             fragment = this,
-            currentUserId = currentUserId,
-            currentUserProfile = auth.uiState.value.profile,
 
             onPostClick = { detail ->
                 detail.post.id?.let { postId ->
@@ -273,9 +258,7 @@ class ProfileFragment : Fragment() {
             },
 
             onDeleteClick = { detail ->
-                detail.post.id?.let { postId ->
-                    deletePost(postId)
-                }
+                detail.post.id?.let(profilePosts.actions::delete)
             },
 
             onAuthorClick = { authorId ->
@@ -290,58 +273,9 @@ class ProfileFragment : Fragment() {
                 }
             },
 
-            onLikeClick = { postDetail, onResult ->
-                val postId = postDetail.post.id
-
-                if (postId.isNullOrBlank()) {
-                    onResult(
-                        Result.failure(
-                            IllegalStateException(
-                                "Không tìm thấy ID bài viết."
-                            )
-                        )
-                    )
-                } else {
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        try {
-                            val isLiked =
-                                postRepository.toggleLike(postId)
-
-                            onResult(Result.success(isLiked))
-                        } catch (e: kotlinx.coroutines.CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            onResult(Result.failure(e))
-                        }
-                    }
-                }
-            },
-
-            onBookmarkClick = { detail, onResult ->
-                val postId = detail.post.id
-                if (postId.isNullOrBlank()) {
-                    onResult(
-                        Result.failure(
-                            IllegalStateException("Không tìm thấy ID bài viết.")
-                        )
-                    )
-                } else {
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        try {
-                            val isSaved = postRepository.toggleSavePost(postId)
-                            onResult(Result.success(isSaved))
-                            if (selectedProfileTab == 1 && !isSaved) {
-                                postAdapter.removePost(postId)
-                                binding.tvProfilePostsEmpty.isVisible = postAdapter.itemCount == 0
-                            }
-                        } catch (e: kotlinx.coroutines.CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            onResult(Result.failure(e))
-                        }
-                    }
-                }
-            },
+            onReactionClick = profilePosts.actions::react,
+            onReactorsClick = profilePosts.actions::loadReactors,
+            onBookmarkClick = profilePosts.actions::toggleSaved,
 
             onHashtagClick = { tag ->
                 (parentFragment as? Home)?.openSearch(
@@ -354,7 +288,7 @@ class ProfileFragment : Fragment() {
                 val postId = detail.post.id
 
                 if (!postId.isNullOrBlank()) {
-                    ReportDialogHelper.show(
+                    ReportDialogFragment.show(
                         fragment = this,
                         targetType = "post",
                         targetId = postId,
@@ -375,115 +309,29 @@ class ProfileFragment : Fragment() {
 
         binding.rvProfilePosts.adapter = postAdapter
         binding.rvProfilePosts.isNestedScrollingEnabled = false
+
+        bindPostActions(postAdapter, profilePosts.actions, auth)
+    }
+
+    private fun renderPosts(state: ProfilePostsUiState) {
+        postAdapter.submitList(state.posts)
+
+        binding.tvProfilePostsEmpty.text =
+            if (state.savedTab) "Bạn chưa lưu bài viết nào." else "Chưa có bài viết nào."
+        binding.tvProfilePostsEmpty.isVisible = state.loaded && state.posts.isEmpty()
     }
 
     override fun onResume() {
         super.onResume()
 
-        refreshPosts()
-        friendship.refresh()
-
         val profile = viewModel.uiState.value.profile
+
+        // Trang của mình lúc quay lại chưa tải xong hồ sơ thì dùng người đã mở lần trước.
+        (profile?.id ?: targetId ?: profilePosts.ownerId)?.let(profilePosts::show)
+        friendship.refresh()
 
         if (profile != null && !viewModel.uiState.value.isOwner) {
             block.refreshState()
-        }
-    }
-
-    private fun refreshPosts() {
-        val activeProfileId =
-            viewModel.uiState.value.profile?.id ?: targetId
-
-        if (!activeProfileId.isNullOrBlank()) {
-            loadPostsForSelectedTab()
-        }
-    }
-
-    private var selectedProfileTab: Int = 0
-    private var loadPostsJob: Job? = null
-    private var postsLoadedFor: String? = null
-
-    private fun loadPostsForSelectedTab() {
-        val activeProfileId = viewModel.uiState.value.profile?.id ?: targetId
-        if (activeProfileId.isNullOrBlank()) return
-
-        if (selectedProfileTab == 1) {
-            loadSavedPosts()
-        } else {
-            loadUserPosts(activeProfileId)
-        }
-    }
-
-    private fun loadSavedPosts() {
-        loadPostsJob?.cancel()
-
-        loadPostsJob = viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val saved = postRepository.getSavedPosts()
-                postAdapter.submitList(saved)
-                binding.tvProfilePostsEmpty.text = "Bạn chưa lưu bài viết nào."
-                binding.tvProfilePostsEmpty.isVisible = saved.isEmpty()
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                android.util.Log.e("ProfileFragment", "Error loading saved posts", e)
-            }
-        }
-    }
-
-    private fun loadUserPosts(userId: String) {
-        val cleanUserId = userId.trim()
-        if (cleanUserId.isBlank()) return
-
-        postsLoadedFor = cleanUserId
-        loadPostsJob?.cancel()
-
-        loadPostsJob = viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val posts = postRepository.getPosts(
-                    authorId = cleanUserId
-                )
-
-                postAdapter.submitList(posts)
-                binding.tvProfilePostsEmpty.text = "Chưa có bài viết nào."
-                binding.tvProfilePostsEmpty.isVisible = posts.isEmpty()
-
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                android.util.Log.e(
-                    "ProfileFragment",
-                    "Error loading user posts",
-                    e
-                )
-            }
-        }
-    }
-
-    private fun deletePost(postId: String) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                postRepository.deletePost(postId)
-
-                Toast.makeText(
-                    requireContext(),
-                    "Đã xóa bài viết",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-                viewModel.uiState.value.profile?.id?.let {
-                    loadUserPosts(it)
-                }
-
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Toast.makeText(
-                    requireContext(),
-                    "Không thể xóa bài viết: ${e.message}",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
         }
     }
 
@@ -542,25 +390,20 @@ class ProfileFragment : Fragment() {
 
             showAvatar(profile.id, profile.avatarUrl)
 
-            val currentLoggedUserId =
-                auth.uiState.value.profile?.id
-
-            postAdapter.updateCurrentUserId(currentLoggedUserId)
-
             if (state.isOwner) {
                 binding.tvProfilePostsHeader.isVisible = false
                 binding.tabLayoutProfile.isVisible = true
                 if (binding.tabLayoutProfile.tabCount == 0) {
-                    binding.tabLayoutProfile.addTab(binding.tabLayoutProfile.newTab().setText("Bài viết của tôi"))
-                    binding.tabLayoutProfile.addTab(binding.tabLayoutProfile.newTab().setText("Đã lưu"))
+                    val savedTab = profilePosts.uiState.value.savedTab
+                    binding.tabLayoutProfile.addTab(binding.tabLayoutProfile.newTab().setText("Bài viết của tôi"), !savedTab)
+                    binding.tabLayoutProfile.addTab(binding.tabLayoutProfile.newTab().setText("Đã lưu"), savedTab)
                     binding.tabLayoutProfile.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
                         override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab?) {
-                            selectedProfileTab = tab?.position ?: 0
-                            loadPostsForSelectedTab()
+                            profilePosts.selectTab(saved = tab?.position == 1)
                         }
                         override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab?) {}
                         override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab?) {
-                            loadPostsForSelectedTab()
+                            profilePosts.selectTab(saved = tab?.position == 1)
                         }
                     })
                 }
@@ -569,8 +412,8 @@ class ProfileFragment : Fragment() {
                 binding.tvProfilePostsHeader.isVisible = true
             }
 
-            if (postsLoadedFor != profile.id) {
-                loadPostsForSelectedTab()
+            if (profilePosts.ownerId != profile.id) {
+                profilePosts.show(profile.id)
             }
         }
     }
@@ -779,9 +622,6 @@ class ProfileFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        loadPostsJob?.cancel()
-        loadPostsJob = null
-        postsLoadedFor = null
         lastBlockObservation = null
         _binding = null
         super.onDestroyView()

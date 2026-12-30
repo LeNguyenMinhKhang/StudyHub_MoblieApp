@@ -305,7 +305,12 @@ class CreateGroupViewModel @JvmOverloads constructor(
     private val saved: SavedStateHandle,
     private val groups: GroupRepository = GroupRepository(),
     private val externalScope: CoroutineScope? = null,
-    private val loadSubjectList: suspend () -> List<Subject> = { SubjectRepository().getActiveSubjects() }
+    private val loadSubjectList: suspend () -> List<Subject> = {
+        when (val result = SubjectRepository().getActiveSubjects()) {
+            is ApiResponse.Success -> result.data
+            is ApiResponse.Failure -> throw DomainException(result.error.type)
+        }
+    }
 ) : ViewModel() {
     private val scope get() = externalScope ?: viewModelScope
     private val mutable = MutableStateFlow(CreateGroupState(saved["name"] ?: "", saved["description"] ?: "", saved["subject"]))

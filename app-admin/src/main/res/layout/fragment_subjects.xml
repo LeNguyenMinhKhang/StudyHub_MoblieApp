@@ -1,41 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background_light"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingHorizontal="16dp"
+    android:paddingTop="16dp">
 
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Quản lý Môn học"
-        android:textColor="@color/text_primary"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        style="@style/ScreenTitle"
+        android:text="Quản lý môn học" />
 
     <TextView
-        android:layout_width="wrap_content"
+        style="@style/ScreenSubtitle"
+        android:text="Nhấn vào một môn học để chỉnh sửa thông tin" />
+
+    <EditText
+        android:id="@+id/etSubjectSearch"
+        style="@style/SearchField"
+        android:layout_height="56dp"
+        android:drawableStart="@drawable/ic_search"
+        android:drawablePadding="16dp"
+        android:drawableTint="@color/text_muted"
+        android:hint="Tìm kiếm môn học..."
+        android:importantForAutofill="no" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAddSubject"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="10dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="+  Thêm môn học"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:cornerRadius="24dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Thêm, sửa, cập nhật danh mục môn học trong hệ thống"
-        android:textColor="@color/text_muted"
-        android:textSize="13sp" />
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvSubjectCount"
+            style="@style/SectionTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            tools:text="Danh sách môn học (6)" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRefreshSubjects"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Làm mới"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="Tab Quản lý Môn học\n(Sẽ kết nối Supabase subjects)"
-            android:textAlignment="center"
-            android:textColor="@color/text_muted"
-            android:textSize="15sp" />
+        <!-- Danh sách môn học -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvSubjects"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="vertical"
+            tools:listitem="@layout/item_admin_subject" />
+
+        <!-- Đang tải, lỗi hoặc danh sách trống -->
+        <LinearLayout
+            android:id="@+id/layoutSubjectState"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:id="@+id/pbSubjectsLoading"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginBottom="16dp"
+                android:indeterminateTint="@color/primary" />
+
+            <TextView
+                android:id="@+id/tvSubjectState"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                tools:text="Đang tải môn học..." />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetrySubjects"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Thử lại" />
+        </LinearLayout>
     </FrameLayout>
 
 </LinearLayout>

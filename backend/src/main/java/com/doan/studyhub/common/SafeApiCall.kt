@@ -20,7 +20,10 @@ enum class Operation {
     AVATAR_UPLOAD, AVATAR_PUBLISH,
     CHAT_LIST, CHAT_CREATE, CHAT_MESSAGES, CHAT_SEND, CHAT_UPLOAD, CHAT_MARK_READ,
     CHAT_MANAGE, CHAT_PRESENCE,
-    SEARCH, SUBJECT_FOLLOW
+    SEARCH, SUBJECT_READ, SUBJECT_FOLLOW,
+    POST_READ, POST_MUTATE, POST_UPLOAD,
+    COMMENT_READ, COMMENT_MUTATE,
+    REPORT_SUBMIT, ADMIN_READ, ADMIN_MUTATE
 }
 
 fun interface ErrorLogger {
@@ -46,7 +49,10 @@ object AndroidErrorLogger : ErrorLogger {
 private val PRIVATE_OPERATIONS = setOf(
     Operation.GROUP_READ, Operation.GROUP_MUTATE,
     Operation.DOCUMENT_READ, Operation.DOCUMENT_UPLOAD, Operation.DOCUMENT_MUTATE,
-    Operation.CALL_READ, Operation.CALL_MUTATE
+    Operation.CALL_READ, Operation.CALL_MUTATE,
+    Operation.POST_READ, Operation.POST_MUTATE, Operation.POST_UPLOAD,
+    Operation.COMMENT_READ, Operation.COMMENT_MUTATE,
+    Operation.REPORT_SUBMIT, Operation.ADMIN_READ, Operation.ADMIN_MUTATE
 )
 
 class SafeApiCall(
@@ -65,7 +71,7 @@ class SafeApiCall(
         } catch (error: Exception) {
             val mapped = mapper.map(error, operation)
             if (logger is AndroidErrorLogger) {
-                // Group/document failures may carry private SQL detail; log only the provider code
+                // Group/document/post failures may carry private SQL detail; log only the provider code
                 // (e.g. PGRST202 for an undeployed RPC) or the exception class, never its message.
                 val isPrivate = operation in PRIVATE_OPERATIONS
                 val cause = if (isPrivate) privateCause(error) else null

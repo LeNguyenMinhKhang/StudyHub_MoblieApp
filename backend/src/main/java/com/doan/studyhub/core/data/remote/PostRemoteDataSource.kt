@@ -1,6 +1,8 @@
 
 package com.doan.studyhub.core.data.remote
 
+import com.doan.studyhub.common.DomainException
+import com.doan.studyhub.common.ErrorType
 import com.doan.studyhub.core.data.SupabaseClient
 import com.doan.studyhub.core.data.model.Comment
 import com.doan.studyhub.core.data.model.CreateLikeRequest
@@ -36,8 +38,8 @@ import java.util.UUID
 
 class PostRemoteDataSource {
 
-    private val postgrest = SupabaseClient.client.postgrest
-    private val storage = SupabaseClient.client.storage
+    private val postgrest get() = SupabaseClient.client.postgrest
+    private val storage get() = SupabaseClient.client.storage
 
     private suspend fun ensureProfileExists(userId: String) {
         try {
@@ -490,11 +492,10 @@ class PostRemoteDataSource {
         limit: Int = 50,
         offset: Int = 0
     ): List<PostReactor> {
-        require(limit in 1..100) { "limit phải nằm trong khoảng 1..100" }
-        require(offset >= 0) { "offset không hợp lệ" }
+        if (limit !in 1..100 || offset < 0) throw DomainException(ErrorType.VALIDATION_FAILED)
 
-        val currentUserId = SupabaseClient.client.auth.currentUserOrNull()?.id
-            ?: throw IllegalStateException("Bạn cần đăng nhập để xem danh sách reaction.")
+        SupabaseClient.client.auth.currentUserOrNull()
+            ?: throw DomainException(ErrorType.UNAUTHENTICATED)
 
         val response = postgrest.rpc(
             function = "get_post_reactors",
@@ -748,8 +749,8 @@ class PostRemoteDataSource {
     ): Map<String, PostReactionSummary> {
         if (postIds.isEmpty()) return emptyMap()
 
-        val currentUserId = SupabaseClient.client.auth.currentUserOrNull()?.id
-            ?: throw IllegalStateException("Bạn cần đăng nhập để xem reaction.")
+        SupabaseClient.client.auth.currentUserOrNull()
+            ?: throw DomainException(ErrorType.UNAUTHENTICATED)
 
         val result = mutableMapOf<String, PostReactionSummary>()
 
@@ -791,28 +792,19 @@ class PostRemoteDataSource {
         return result
     }
 
-    // Like / Unlike bài viết
-    suspend fun toggleLike(postId: String): Boolean {
-        return setPostReaction(postId, "like") == "like"
-    }
-
     // 5 cảm xúc
     suspend fun setPostReaction(
         postId: String,
         reactionType: String?
     ): String? {
 
-        val currentUserId = SupabaseClient.client.auth
-            .currentUserOrNull()?.id
-            ?: throw IllegalStateException(
-                "Bạn cần đăng nhập để bày tỏ cảm xúc."
-            )
+        SupabaseClient.client.auth.currentUserOrNull()
+            ?: throw DomainException(ErrorType.UNAUTHENTICATED)
 
-        require(
-            reactionType == null ||
-                    reactionType in listOf("like", "love", "haha", "sad", "angry")
+        if (reactionType != null &&
+            reactionType !in listOf("like", "love", "haha", "sad", "angry")
         ) {
-            "Loại cảm xúc không hợp lệ."
+            throw DomainException(ErrorType.VALIDATION_FAILED)
         }
 
         val response = postgrest.rpc(
@@ -833,7 +825,7 @@ class PostRemoteDataSource {
     suspend fun toggleSavePost(postId: String): Boolean {
         val currentUserId = SupabaseClient.client.auth
             .currentUserOrNull()?.id
-            ?: throw IllegalStateException("Bạn cần đăng nhập để lưu bài viết.")
+            ?: throw DomainException(ErrorType.UNAUTHENTICATED)
 
         return try {
             val response = postgrest.rpc(

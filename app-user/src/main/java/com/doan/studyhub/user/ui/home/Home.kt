@@ -26,9 +26,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.doan.studyhub.core.data.PresenceSync
 import com.doan.studyhub.core.data.model.Profile
-import com.doan.studyhub.core.data.repository.AvatarRepository
-import com.doan.studyhub.core.data.local.AvatarMode
-import com.doan.studyhub.core.data.local.AvatarSelection
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.HomeBinding
 import com.doan.studyhub.user.ui.auth.AuthViewModel
@@ -42,6 +39,7 @@ import com.doan.studyhub.user.ui.notification.NotificationViewModel
 import com.doan.studyhub.user.ui.post.Post
 import com.doan.studyhub.user.ui.profile.EditProfileFragment
 import com.doan.studyhub.user.ui.profile.AvatarImageLoader
+import com.doan.studyhub.user.ui.profile.AvatarViewModel
 import com.doan.studyhub.user.ui.profile.ProfileFragment
 import com.doan.studyhub.user.ui.search.SearchFragment
 import com.doan.studyhub.user.ui.settings.Settings
@@ -54,8 +52,7 @@ class Home : Fragment() {
     private var _binding: HomeBinding? = null
     private val binding get() = requireNotNull(_binding)
     private val auth: AuthViewModel by activityViewModels()
-    private lateinit var avatars: AvatarRepository
-    private var avatarRequest = 0
+    private val avatar: AvatarViewModel by viewModels()
     // Single owner of notification state for every screen inside Home (badges + center).
     private val notifications: NotificationViewModel by viewModels()
 
@@ -65,7 +62,6 @@ class Home : Fragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
-        avatars = AvatarRepository(requireContext())
         PresenceSync.pingOnline()
         tintStatusBarArea()
         if (state == null) showRoot(Feed())
@@ -263,7 +259,7 @@ class Home : Fragment() {
                         val profile = state.profile
                         binding.tvDrawerName.text = profile?.displayName?.ifBlank { "Học viên" } ?: "Người dùng"
                         binding.tvDrawerEmail.text = profile?.let { "@${it.username}" } ?: "Chưa cập nhật thông tin"
-                        refreshAvatar(profile)
+                        avatar.show(profile)
                         if (state.errorMessage != null && state.isAuthenticated) {
                             Toast.makeText(requireContext(), state.errorMessage, Toast.LENGTH_SHORT).show()
                             auth.clearMessages()
@@ -275,24 +271,16 @@ class Home : Fragment() {
                         }
                     }
                 }
-                launch { avatars.revision.collect { refreshAvatar(auth.uiState.value.profile) } }
+                launch {
+                    avatar.uiState.collect {
+                        AvatarImageLoader.show(this@Home, binding.imgDrawerAvatar, it.selection, it.remoteUrl)
+                    }
+                }
                 // Foreground-only private channel; leaving STARTED closes it, re-entry re-subscribes and re-reads.
                 launch { notifications.observeSignals() }
                 launch {
                     notifications.uiState.map { it.unreadCount }.distinctUntilChanged().collect(::showUnreadNotifications)
                 }
-            }
-        }
-    }
-
-    private fun refreshAvatar(profile: Profile?) {
-        val request = ++avatarRequest
-        AvatarImageLoader.show(this, binding.imgDrawerAvatar, AvatarSelection(AvatarMode.HIDDEN), null)
-        if (profile == null) return
-        viewLifecycleOwner.lifecycleScope.launch {
-            val selection = avatars.selection(profile.id)
-            if (_binding != null && request == avatarRequest && auth.uiState.value.profile?.id == profile.id) {
-                AvatarImageLoader.show(this@Home, binding.imgDrawerAvatar, selection, profile.avatarUrl)
             }
         }
     }

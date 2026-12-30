@@ -1,7 +1,7 @@
 
 package com.doan.studyhub.user.ui.feed
 
-import com.doan.studyhub.user.ui.report.ReportDialogHelper
+import com.doan.studyhub.user.ui.report.ReportDialogFragment
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -20,9 +21,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.doan.studyhub.core.data.local.AvatarMode
 import com.doan.studyhub.core.data.local.AvatarSelection
-import com.doan.studyhub.core.data.model.PostDetail
-import com.doan.studyhub.core.data.repository.AuthRepository
-import com.doan.studyhub.core.data.repository.PostRepository
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.FragmentFeedBinding
 import com.doan.studyhub.user.ui.auth.AuthViewModel
@@ -30,6 +28,7 @@ import com.doan.studyhub.user.ui.home.Home
 import com.doan.studyhub.user.ui.post.PostAdapter
 import com.doan.studyhub.user.ui.post.PostCreateFragment
 import com.doan.studyhub.user.ui.post.PostDetailFragment
+import com.doan.studyhub.user.ui.post.bindPostActions
 import com.doan.studyhub.user.ui.profile.AvatarImageLoader
 import com.doan.studyhub.user.ui.profile.ProfileFragment
 import com.doan.studyhub.user.ui.subject.SubjectDetailFragment
@@ -42,19 +41,9 @@ class Feed : Fragment() {
     private val binding get() = requireNotNull(_binding)
 
     private val authViewModel: AuthViewModel by activityViewModels()
-    private val postRepository = PostRepository()
-    private val authRepository = AuthRepository()
+    private val viewModel: FeedViewModel by viewModels()
 
     private lateinit var adapter: PostAdapter
-    private var currentFilterType: String? = null
-    private var currentUserId: String? = null
-
-    // Pagination state
-    private val pageSize = 15L
-    private var currentOffset = 0L
-    private var isLoading = false
-    private var hasMore = true
-    private val loadedPosts = mutableListOf<PostDetail>()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -76,11 +65,10 @@ class Feed : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                authViewModel.uiState.collect { state ->
-                    val profile = state.profile
-                    if (profile != null) {
-                        currentUserId = profile.id
-                        adapter.updateCurrentUserId(profile.id, profile)
+                launch { viewModel.uiState.collect(::render) }
+                launch {
+                    authViewModel.uiState.collect { state ->
+                        val profile = state.profile ?: return@collect
 
                         AvatarImageLoader.show(
                             fragment = this@Feed,
@@ -93,27 +81,16 @@ class Feed : Fragment() {
             }
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            currentUserId = authRepository.getCurrentUserId()
-            adapter.updateCurrentUserId(
-                currentUserId,
-                authViewModel.uiState.value.profile
-            )
-            loadFeed(isRefresh = false)
-        }
-
         binding.cardCreatePostPrompt.setOnClickListener {
             openCreatePost()
         }
+
+        viewModel.open()
     }
 
     private fun setupAdapter() {
-        val initialProfile = authViewModel.uiState.value.profile
-
         adapter = PostAdapter(
             fragment = this,
-            currentUserId = initialProfile?.id,
-            currentUserProfile = initialProfile,
 
             onPostClick = { detail ->
                 detail.post.id?.let { postId ->
@@ -150,9 +127,7 @@ class Feed : Fragment() {
             },
 
             onDeleteClick = { detail ->
-                detail.post.id?.let { postId ->
-                    deletePost(postId)
-                }
+                detail.post.id?.let(viewModel.actions::delete)
             },
 
             onAuthorClick = { authorId ->
@@ -161,51 +136,9 @@ class Feed : Fragment() {
                 )
             },
 
-            // Like / Unlike với Supabase
-            onLikeClick = { postDetail, onResult ->
-                val postId = postDetail.post.id
-
-                if (postId.isNullOrBlank()) {
-                    onResult(
-                        Result.failure(
-                            IllegalStateException("Không tìm thấy ID bài viết.")
-                        )
-                    )
-                } else {
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        try {
-                            val isLiked = postRepository.toggleLike(postId)
-                            onResult(Result.success(isLiked))
-                        } catch (e: kotlinx.coroutines.CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            onResult(Result.failure(e))
-                        }
-                    }
-                }
-            },
-
-            onBookmarkClick = { postDetail, onResult ->
-                val postId = postDetail.post.id
-                if (postId.isNullOrBlank()) {
-                    onResult(
-                        Result.failure(
-                            IllegalStateException("Không tìm thấy ID bài viết.")
-                        )
-                    )
-                } else {
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        try {
-                            val isSaved = postRepository.toggleSavePost(postId)
-                            onResult(Result.success(isSaved))
-                        } catch (e: kotlinx.coroutines.CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            onResult(Result.failure(e))
-                        }
-                    }
-                }
-            },
+            onReactionClick = viewModel.actions::react,
+            onReactorsClick = viewModel.actions::loadReactors,
+            onBookmarkClick = viewModel.actions::toggleSaved,
 
             onHashtagClick = { tag ->
                 (parentFragment as? Home)?.openSearch(
@@ -218,7 +151,7 @@ class Feed : Fragment() {
                 val postId = detail.post.id
 
                 if (!postId.isNullOrBlank()) {
-                    ReportDialogHelper.show(
+                    ReportDialogFragment.show(
                         fragment = this@Feed,
                         targetType = "post",
                         targetId = postId,
@@ -238,6 +171,8 @@ class Feed : Fragment() {
             LinearLayoutManager(requireContext())
 
         binding.rvFeedPosts.adapter = adapter
+
+        bindPostActions(adapter, viewModel.actions, authViewModel)
     }
 
     private fun setupSwipeRefresh() {
@@ -248,7 +183,7 @@ class Feed : Fragment() {
         )
 
         binding.swipeRefreshFeed.setOnRefreshListener {
-            loadFeed(isRefresh = true)
+            viewModel.refresh()
         }
 
         binding.appBarFeed.addOnOffsetChangedListener { _, verticalOffset ->
@@ -276,14 +211,12 @@ class Feed : Fragment() {
                     val firstVisibleItemPosition =
                         layoutManager.findFirstVisibleItemPosition()
 
-                    if (!isLoading && hasMore) {
-                        if (
-                            visibleItemCount + firstVisibleItemPosition >=
-                            totalItemCount - 2 &&
-                            firstVisibleItemPosition >= 0
-                        ) {
-                            loadMorePosts()
-                        }
+                    if (
+                        visibleItemCount + firstVisibleItemPosition >=
+                        totalItemCount - 2 &&
+                        firstVisibleItemPosition >= 0
+                    ) {
+                        viewModel.loadMore()
                     }
                 }
             }
@@ -291,42 +224,13 @@ class Feed : Fragment() {
     }
 
     private fun setupFilterButtons() {
-        updateFilterButtonStyles()
-
-        binding.btnFilterAll.setOnClickListener {
-            if (currentFilterType != null) {
-                currentFilterType = null
-                updateFilterButtonStyles()
-                loadFeed(isRefresh = false)
-            }
-        }
-
-        binding.btnFilterKnowledge.setOnClickListener {
-            if (currentFilterType != "knowledge") {
-                currentFilterType = "knowledge"
-                updateFilterButtonStyles()
-                loadFeed(isRefresh = false)
-            }
-        }
-
-        binding.btnFilterQuestion.setOnClickListener {
-            if (currentFilterType != "question") {
-                currentFilterType = "question"
-                updateFilterButtonStyles()
-                loadFeed(isRefresh = false)
-            }
-        }
-
-        binding.btnFilterDocument.setOnClickListener {
-            if (currentFilterType != "document") {
-                currentFilterType = "document"
-                updateFilterButtonStyles()
-                loadFeed(isRefresh = false)
-            }
-        }
+        binding.btnFilterAll.setOnClickListener { viewModel.selectFilter(null) }
+        binding.btnFilterKnowledge.setOnClickListener { viewModel.selectFilter("knowledge") }
+        binding.btnFilterQuestion.setOnClickListener { viewModel.selectFilter("question") }
+        binding.btnFilterDocument.setOnClickListener { viewModel.selectFilter("document") }
     }
 
-    private fun updateFilterButtonStyles() {
+    private fun updateFilterButtonStyles(selectedType: String?) {
         val activeBg =
             ContextCompat.getColor(requireContext(), R.color.primary)
 
@@ -350,7 +254,7 @@ class Feed : Fragment() {
         )
 
         buttonConfigs.forEach { (button, type) ->
-            val isSelected = currentFilterType == type
+            val isSelected = selectedType == type
             val matButton = button as? MaterialButton
 
             if (matButton != null) {
@@ -381,137 +285,23 @@ class Feed : Fragment() {
         }
 
         binding.btnFeedEmptyRefresh.setOnClickListener {
-            loadFeed(isRefresh = true)
+            viewModel.refresh()
         }
     }
 
-    private fun loadFeed(isRefresh: Boolean = false) {
-        if (isLoading) return
+    private fun render(state: FeedUiState) {
+        updateFilterButtonStyles(state.filter)
 
-        isLoading = true
+        binding.progressFeed.isVisible = state.loading
+        binding.swipeRefreshFeed.isRefreshing = state.refreshing
+        binding.layoutLoadMore.isVisible = state.loadingMore
+        binding.layoutFeedEmpty.isVisible = state.isEmpty
+        binding.rvFeedPosts.isVisible = state.posts.isNotEmpty()
 
-        if (isRefresh) {
-            currentOffset = 0L
-            hasMore = true
-
-            if (
-                !binding.swipeRefreshFeed.isRefreshing &&
-                loadedPosts.isEmpty()
-            ) {
-                binding.progressFeed.isVisible = true
-            }
-        } else {
-            currentOffset = 0L
-            hasMore = true
-            loadedPosts.clear()
-            adapter.submitList(emptyList())
-            binding.progressFeed.isVisible = true
-            binding.layoutFeedEmpty.isVisible = false
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val posts = postRepository.getPosts(
-                    type = currentFilterType,
-                    limit = pageSize,
-                    offset = 0L
-                )
-
-                loadedPosts.clear()
-                loadedPosts.addAll(posts)
-
-                currentOffset = posts.size.toLong()
-                hasMore = posts.size.toLong() == pageSize
-
-                adapter.submitList(loadedPosts.toList())
-                updateEmptyState()
-
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                // Leaving Feed cancels the load; the view may already be gone.
-                throw e
-            } catch (e: Exception) {
-                context?.let {
-                    Toast.makeText(it, "Không thể tải bảng tin: ${e.message}", Toast.LENGTH_SHORT).show()
-                }
-                if (_binding != null) updateEmptyState()
-
-            } finally {
-                isLoading = false
-                _binding?.progressFeed?.isVisible = false
-                _binding?.swipeRefreshFeed?.isRefreshing = false
-            }
-        }
-    }
-
-    private fun loadMorePosts() {
-        if (isLoading || !hasMore) return
-
-        isLoading = true
-        binding.layoutLoadMore.isVisible = true
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val newPosts = postRepository.getPosts(
-                    type = currentFilterType,
-                    limit = pageSize,
-                    offset = currentOffset
-                )
-
-                if (newPosts.isNotEmpty()) {
-                    loadedPosts.addAll(newPosts)
-                    currentOffset += newPosts.size
-                    adapter.addPosts(newPosts)
-                }
-
-                if (newPosts.size.toLong() < pageSize) {
-                    hasMore = false
-                }
-
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                context?.let {
-                    Toast.makeText(it, "Không thể tải thêm bài viết", Toast.LENGTH_SHORT).show()
-                }
-
-            } finally {
-                isLoading = false
-                _binding?.layoutLoadMore?.isVisible = false
-            }
-        }
-    }
-
-    private fun updateEmptyState() {
-        val isEmpty = loadedPosts.isEmpty()
-
-        binding.layoutFeedEmpty.isVisible = isEmpty
-        binding.rvFeedPosts.isVisible = !isEmpty
-    }
-
-    private fun deletePost(postId: String) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                postRepository.deletePost(postId)
-
-                Toast.makeText(
-                    requireContext(),
-                    "Đã xóa bài viết",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-                loadedPosts.removeAll { it.post.id == postId }
-                adapter.removePost(postId)
-                updateEmptyState()
-
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Toast.makeText(
-                    requireContext(),
-                    "Không thể xóa bài viết: ${e.message}",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+        // Đang ở đầu danh sách thì đứng yên ở đầu để thấy ngay bài mới.
+        val stayAtTop = adapter.itemCount > 0 && !binding.rvFeedPosts.canScrollVertically(-1)
+        adapter.submitList(state.posts) {
+            if (stayAtTop) _binding?.rvFeedPosts?.scrollToPosition(0)
         }
     }
 

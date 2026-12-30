@@ -88,11 +88,19 @@ class ExceptionMapper {
         "F0001" -> ErrorType.VALIDATION_FAILED
         "F0002" -> ErrorType.FRIENDSHIP_UNAVAILABLE
         "F0003" -> ErrorType.PERMISSION_DENIED
-        "F0004" -> if (operation in NOTIFICATION_OPERATIONS) ErrorType.NOTIFICATION_UNAVAILABLE else ErrorType.FRIENDSHIP_STALE
+        "F0004" -> when (operation) {
+            in NOTIFICATION_OPERATIONS -> ErrorType.NOTIFICATION_UNAVAILABLE
+            in POST_OPERATIONS -> ErrorType.CONTENT_UNAVAILABLE
+            else -> ErrorType.FRIENDSHIP_STALE
+        }
         "F0005" -> ErrorType.UNAUTHENTICATED
         "F0006" -> ErrorType.ACCOUNT_BANNED
         "22P02", "22007", "22008" -> if (operation in setOf(Operation.GROUP_READ, Operation.GROUP_MUTATE, Operation.DOCUMENT_READ, Operation.DOCUMENT_UPLOAD, Operation.DOCUMENT_MUTATE, Operation.CALL_READ, Operation.CALL_MUTATE, Operation.FRIENDSHIP_READ, Operation.FRIENDSHIP_LIST, Operation.FRIENDSHIP_MUTATE) + NOTIFICATION_OPERATIONS) ErrorType.VALIDATION_FAILED else ErrorType.UNKNOWN_ERROR
-        "23505" -> if (operation == Operation.PROFILE_UPDATE || operation == Operation.PROFILE_LOOKUP || operation == Operation.AUTH_SIGN_UP) ErrorType.USERNAME_TAKEN else ErrorType.UNKNOWN_ERROR
+        "23505" -> when (operation) {
+            Operation.PROFILE_UPDATE, Operation.PROFILE_LOOKUP, Operation.AUTH_SIGN_UP -> ErrorType.USERNAME_TAKEN
+            Operation.ADMIN_MUTATE -> ErrorType.SUBJECT_NAME_TAKEN
+            else -> ErrorType.UNKNOWN_ERROR
+        }
         "42501" -> ErrorType.PERMISSION_DENIED
         "23502", "23514" -> ErrorType.VALIDATION_FAILED
         "40001" -> if (operation == Operation.AVATAR_PUBLISH) ErrorType.AVATAR_CONFLICT else ErrorType.UNKNOWN_ERROR
@@ -103,6 +111,9 @@ class ExceptionMapper {
         val NOTIFICATION_OPERATIONS = setOf(
             Operation.NOTIFICATION_LIST, Operation.NOTIFICATION_MARK_READ,
             Operation.NOTIFICATION_OPEN, Operation.NOTIFICATION_PREFERENCES
+        )
+        val POST_OPERATIONS = setOf(
+            Operation.POST_READ, Operation.POST_MUTATE, Operation.COMMENT_READ, Operation.COMMENT_MUTATE
         )
     }
 }

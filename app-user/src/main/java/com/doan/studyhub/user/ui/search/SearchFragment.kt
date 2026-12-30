@@ -24,13 +24,13 @@ import com.doan.studyhub.core.data.local.SearchHistoryStore
 import com.doan.studyhub.core.data.model.PostDetail
 import com.doan.studyhub.core.data.model.SearchResult
 import com.doan.studyhub.core.data.model.SearchTab
-import com.doan.studyhub.core.data.repository.PostRepository
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.FragmentSearchBinding
 import com.doan.studyhub.user.ui.auth.AuthViewModel
 import com.doan.studyhub.user.ui.home.Home
 import com.doan.studyhub.user.ui.post.PostAdapter
 import com.doan.studyhub.user.ui.post.PostDetailFragment
+import com.doan.studyhub.user.ui.post.bindPostActions
 import com.doan.studyhub.user.ui.profile.ProfileFragment
 import com.doan.studyhub.user.ui.subject.SubjectAdapter
 import com.doan.studyhub.user.ui.subject.SubjectDetailFragment
@@ -44,7 +44,6 @@ class SearchFragment : Fragment() {
         viewModelFactory { initializer { SearchViewModel(history = SearchHistoryStore.shared(requireContext())) } }
     }
     private val auth: AuthViewModel by activityViewModels()
-    private val postRepository = PostRepository()
 
     private lateinit var userAdapter: SearchUserAdapter
     private lateinit var postAdapter: PostAdapter
@@ -99,12 +98,7 @@ class SearchFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::render) }
-                launch {
-                    auth.uiState.collect { authState ->
-                        postAdapter.updateCurrentUserId(authState.profile?.id, authState.profile)
-                    }
-                }
+                viewModel.uiState.collect(::render)
             }
         }
     }
@@ -146,37 +140,17 @@ class SearchFragment : Fragment() {
             onSubjectClick = { openDetail(SubjectDetailFragment.newInstance(it.id)) },
             onFollowClick = { viewModel.toggleFollow(it.id) }
         )
-        val profile = auth.uiState.value.profile
         postAdapter = PostAdapter(
             fragment = this,
-            currentUserId = profile?.id,
-            currentUserProfile = profile,
             onPostClick = ::openPost,
             onSubjectClick = { openDetail(SubjectDetailFragment.newInstance(it)) },
             // Owner actions live in the post detail screen; search does not duplicate them.
             onEditClick = ::openPost,
             onDeleteClick = ::openPost,
             onAuthorClick = { openDetail(ProfileFragment.forUser(it)) },
-            onLikeClick = { detail, onResult ->
-                val postId = detail.post.id
-                if (postId.isNullOrBlank()) {
-                    onResult(Result.failure(IllegalStateException("Không tìm thấy ID bài viết.")))
-                } else {
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        onResult(runCatching { postRepository.toggleLike(postId) })
-                    }
-                }
-            },
-            onBookmarkClick = { detail, onResult ->
-                val postId = detail.post.id
-                if (postId.isNullOrBlank()) {
-                    onResult(Result.failure(IllegalStateException("Không tìm thấy ID bài viết.")))
-                } else {
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        onResult(runCatching { postRepository.toggleSavePost(postId) })
-                    }
-                }
-            },
+            onReactionClick = viewModel.postActions::react,
+            onReactorsClick = viewModel.postActions::loadReactors,
+            onBookmarkClick = viewModel.postActions::toggleSaved,
             onHashtagClick = { tag ->
                 val hashtagQuery = "#$tag"
                 binding.edtSearchQuery.setText(hashtagQuery)
@@ -184,6 +158,7 @@ class SearchFragment : Fragment() {
                 viewModel.submit(hashtagQuery)
             }
         )
+        bindPostActions(postAdapter, viewModel.postActions, auth)
     }
 
     private fun setupTabs() {
@@ -207,10 +182,9 @@ class SearchFragment : Fragment() {
         // Detached adapters keep their data, so switching tabs only re-attaches.
         val adapter = adapterFor(state.selected)
         if (binding.rvSearch.adapter !== adapter) binding.rvSearch.adapter = adapter
-        val previous = rendered[state.selected]
-        if (previous !== tab.items) {
+        if (rendered[state.selected] !== tab.items) {
             rendered[state.selected] = tab.items
-            submit(state.selected, previous, tab.items)
+            submit(state.selected, tab.items)
         }
 
         binding.layoutSearchHistory.isVisible = state.showHistory
@@ -245,19 +219,10 @@ class SearchFragment : Fragment() {
         }
     }
 
-    private fun submit(tab: SearchTab, previous: List<SearchResult>?, items: List<SearchResult>) {
+    private fun submit(tab: SearchTab, items: List<SearchResult>) {
         when (tab) {
             SearchTab.USERS -> userAdapter.submitList(items.filterIsInstance<SearchResult.User>().map { it.profile })
-            SearchTab.POSTS -> {
-                val details = items.filterIsInstance<SearchResult.PostResult>().map { it.detail }
-                val kept = previous?.size ?: 0
-                // Appending keeps like state the adapter already updated for earlier rows.
-                if (kept > 0 && items.size > kept && items.subList(0, kept) == previous) {
-                    postAdapter.addPosts(details.drop(kept))
-                } else {
-                    postAdapter.submitList(details)
-                }
-            }
+            SearchTab.POSTS -> postAdapter.submitList(items.filterIsInstance<SearchResult.PostResult>().map { it.detail })
             SearchTab.SUBJECTS -> items.filterIsInstance<SearchResult.SubjectResult>().let { subjects ->
                 subjectAdapter.submitData(subjects.map { it.subject }, subjects.filter { it.followed }.mapTo(HashSet()) { it.subject.id })
             }

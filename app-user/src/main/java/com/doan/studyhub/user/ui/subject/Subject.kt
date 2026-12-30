@@ -1,6 +1,5 @@
 package com.doan.studyhub.user.ui.subject
 
-import com.doan.studyhub.core.data.repository.AuthRepository
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,20 +9,22 @@ import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.doan.studyhub.core.data.model.Subject as SubjectModel
-import com.doan.studyhub.core.data.repository.SubjectRepository
 import com.doan.studyhub.user.R
 import kotlinx.coroutines.launch
 
 class Subject : Fragment() {
 
-    private val repository = SubjectRepository()
-    private val authRepository = AuthRepository()
+    private val viewModel: SubjectViewModel by viewModels()
+
     private lateinit var adapter: SubjectAdapter
     private lateinit var searchInput: EditText
     private lateinit var countText: TextView
@@ -31,10 +32,6 @@ class Subject : Fragment() {
     private lateinit var errorText: TextView
     private lateinit var emptyText: TextView
     private lateinit var retryButton: Button
-
-    private var allSubjects: List<SubjectModel> = emptyList()
-    private var followedIds: Set<String> = emptySet()
-    private var followActionInProgress = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -71,147 +68,44 @@ class Subject : Fragment() {
                     .addToBackStack(null)
                     .commit()
             },
-            onFollowClick = { subject ->
-                toggleFollow(subject)
-            }
+            onFollowClick = viewModel::toggleFollow
         )
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter
 
         searchInput.doAfterTextChanged { text ->
-            renderSubjects(text?.toString().orEmpty())
+            viewModel.search(text?.toString().orEmpty())
         }
 
         retryButton.setOnClickListener {
-            loadSubjects()
+            viewModel.load()
         }
-
-        loadSubjects()
-    }
-
-    private fun loadSubjects() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            progress.visibility = View.VISIBLE
-            errorText.visibility = View.GONE
-            retryButton.visibility = View.GONE
-            emptyText.visibility = View.GONE
-
-            try {
-                // Tải các môn học đang hoạt động từ Supabase.
-                allSubjects = repository.getActiveSubjects()
-
-                // Lấy danh sách môn đã theo dõi của tài khoản hiện tại.
-                val userId = getCurrentUserId()
-
-                followedIds = if (userId != null) {
-                    repository.getFollowedSubjectIds(userId).toSet()
-                } else {
-                    emptySet()
-                }
-
-                renderSubjects(searchInput.text.toString())
-
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                errorText.text =
-                    "Không tải được môn học: ${e.message ?: "Lỗi kết nối"}"
-                errorText.visibility = View.VISIBLE
-                retryButton.visibility = View.VISIBLE
-
-                adapter.submitData(emptyList(), followedIds)
-                countText.text = "0 môn"
-                emptyText.visibility = View.GONE
-            } finally {
-                progress.visibility = View.GONE
-            }
-        }
-    }
-
-    private suspend fun getCurrentUserId(): String? {
-        return authRepository.getCurrentUserId()
-    }
-
-    private fun toggleFollow(subject: SubjectModel) {
-        if (followActionInProgress) return
 
         viewLifecycleOwner.lifecycleScope.launch {
-            followActionInProgress = true
-
-            try {
-                val userId = getCurrentUserId()
-
-                if (userId.isNullOrBlank()) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Vui lòng đăng nhập để theo dõi môn học",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    return@launch
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { viewModel.uiState.collect(::render) }
+                launch {
+                    viewModel.messages.collect {
+                        Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                    }
                 }
-
-                val isFollowing = subject.id in followedIds
-
-                if (isFollowing) {
-                    repository.unfollowSubject(userId, subject.id)
-                    followedIds = followedIds - subject.id
-
-                    Toast.makeText(
-                        requireContext(),
-                        "Đã bỏ theo dõi ${subject.name}",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                } else {
-                    repository.followSubject(userId, subject.id)
-                    followedIds = followedIds + subject.id
-
-                    Toast.makeText(
-                        requireContext(),
-                        "Đã theo dõi ${subject.name}",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-
-                // Chỉ cập nhật trạng thái giao diện sau khi thao tác thành công.
-                renderSubjects(searchInput.text.toString())
-
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Toast.makeText(
-                    requireContext(),
-                    "Không thể cập nhật theo dõi: ${
-                        e.message ?: "Lỗi kết nối"
-                    }",
-                    Toast.LENGTH_LONG
-                ).show()
-            } finally {
-                followActionInProgress = false
             }
         }
+
+        viewModel.load()
     }
 
-    private fun renderSubjects(query: String) {
-        val keyword = query.trim()
+    private fun render(state: SubjectUiState) {
+        val subjects = state.shown
 
-        val filtered = allSubjects.filter { subject ->
-            subject.name.contains(keyword, ignoreCase = true) ||
-                    (subject.description ?: "").contains(
-                        keyword,
-                        ignoreCase = true
-                    )
-        }
+        progress.isVisible = state.loading
+        errorText.isVisible = state.error != null
+        errorText.text = state.error
+        retryButton.isVisible = state.error != null
+        emptyText.isVisible = subjects.isEmpty() && !state.loading && state.error == null
 
-        adapter.submitData(filtered, followedIds)
-
-        countText.text = "${filtered.size} môn"
-
-        emptyText.visibility =
-            if (filtered.isEmpty() && errorText.visibility != View.VISIBLE) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
+        countText.text = "${subjects.size} môn"
+        adapter.submitData(subjects, state.followedIds)
     }
 }

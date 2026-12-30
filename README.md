@@ -12,8 +12,7 @@ Dự án gồm hai ứng dụng Android dùng chung một cơ sở dữ liệu S
 | :--- | :--- | :--- |
 | **Ngôn ngữ, build** | Kotlin 2.2.10, Android Gradle Plugin 9.3.0, Gradle 9.6.0 | Ba module `:app-user`, `:app-admin`, `:backend` |
 | **Nền tảng** | minSdk 24, targetSdk 37 | Android 7.0 trở lên |
-| **Giao diện** | XML + ViewBinding, Material Components 1.12.0, Glide 5.0.9 | Toàn bộ `app-user` và phần lớn `app-admin` |
-| | Jetpack Compose (BOM 2026.02.01) | Màn hình Quản lý môn học của `app-admin` |
+| **Giao diện** | XML + ViewBinding, Material Components 1.12.0, Glide 5.0.9 | Toàn bộ `app-user` và `app-admin` |
 | **Kết nối máy chủ** | supabase-kt 3.1.4, Ktor 3.1.1 (OkHttp), kotlinx.serialization 1.8.0 | Auth, PostgREST, Storage, Realtime |
 | **Cơ sở dữ liệu** | Supabase PostgreSQL, `pg_trgm`, `unaccent`, `pg_cron` | 37 bảng, Row Level Security, hàm RPC, tìm kiếm không dấu, tác vụ định kỳ |
 | **Hàm máy chủ** | Supabase Edge Functions (TypeScript, Deno) | Cấp token cuộc gọi, kiểm tra tệp PDF |
@@ -203,7 +202,7 @@ Khi ứng dụng chạy nền, tin nhắn mới hiện thành thông báo hệ t
 * **12.2 Quản lý người dùng (`P2`):** Tìm theo tên, email, username; khóa và mở khóa tài khoản người dùng.
 * **12.3 Quản lý môn học, bài viết (`P2`):** Thêm, sửa, ẩn hoặc hiện môn học; xem chi tiết và xóa bài viết.
 * **12.4 Xử lý báo cáo (`P3`):** Xem danh sách, chi tiết, lý do; đánh dấu đã xử lý.
-* **12.5 Tổng quan (`P3`):** Số báo cáo đang chờ xử lý. Các ô người dùng, bài viết, môn học chưa nối dữ liệu.
+* **12.5 Tổng quan (`P3`):** Số người dùng, bài viết, môn học và báo cáo đang chờ xử lý.
 
 ---
 

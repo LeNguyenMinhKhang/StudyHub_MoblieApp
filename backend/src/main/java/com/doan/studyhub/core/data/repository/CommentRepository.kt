@@ -1,82 +1,85 @@
 package com.doan.studyhub.core.data.repository
 
+import com.doan.studyhub.common.ApiResponse
+import com.doan.studyhub.common.Operation
+import com.doan.studyhub.common.SafeApiCall
 import com.doan.studyhub.core.data.model.Comment
 import com.doan.studyhub.core.data.model.CommentReactionSummary
 import com.doan.studyhub.core.data.model.CommentReactor
 import com.doan.studyhub.core.data.remote.CommentRemoteDataSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-class CommentRepository(
-    private val remoteDataSource: CommentRemoteDataSource =
-        CommentRemoteDataSource()
+open class CommentRepository(
+    private val remoteDataSource: CommentRemoteDataSource = CommentRemoteDataSource(),
+    private val api: SafeApiCall = SafeApiCall()
 ) {
 
-    suspend fun getComments(postId: String): List<Comment> {
-        return remoteDataSource.getComments(postId)
+    open suspend fun getComments(postId: String): ApiResponse<List<Comment>> = withContext(Dispatchers.IO) {
+        api.execute(Operation.COMMENT_READ) {
+            remoteDataSource.getComments(postId)
+        }
     }
 
-    suspend fun createComment(
+    open suspend fun createComment(
         postId: String,
         content: String,
         parentId: String? = null
-    ): Comment {
-        return remoteDataSource.createComment(
-            postId = postId,
-            content = content,
-            parentId = parentId
-        )
+    ): ApiResponse<Comment> = withContext(Dispatchers.IO) {
+        api.execute(Operation.COMMENT_MUTATE) {
+            remoteDataSource.createComment(postId, content, parentId)
+        }
     }
 
-    suspend fun updateComment(
+    open suspend fun updateComment(
         commentId: String,
         content: String
-    ) {
-        remoteDataSource.updateComment(
-            commentId = commentId,
-            content = content
-        )
+    ): ApiResponse<Unit> = withContext(Dispatchers.IO) {
+        api.execute(Operation.COMMENT_MUTATE) {
+            remoteDataSource.updateComment(commentId, content)
+        }
     }
 
-    suspend fun deleteComment(commentId: String) {
-        remoteDataSource.deleteComment(commentId)
+    open suspend fun deleteComment(commentId: String): ApiResponse<Unit> = withContext(Dispatchers.IO) {
+        api.execute(Operation.COMMENT_MUTATE) {
+            remoteDataSource.deleteComment(commentId)
+        }
     }
 
-    suspend fun markBestAnswer(
+    open suspend fun markBestAnswer(
         postId: String,
         commentId: String?
-    ) {
-        remoteDataSource.markBestAnswer(
-            postId = postId,
-            commentId = commentId
-        )
+    ): ApiResponse<Unit> = withContext(Dispatchers.IO) {
+        api.execute(Operation.COMMENT_MUTATE) {
+            remoteDataSource.markBestAnswer(postId, commentId)
+        }
     }
 
-    suspend fun setCommentReaction(
+    open suspend fun setCommentReaction(
         commentId: String,
         reactionType: String?
-    ): String? {
-        return remoteDataSource.setCommentReaction(
-            commentId = commentId,
-            reactionType = reactionType
-        )
+    ): ApiResponse<String?> = withContext(Dispatchers.IO) {
+        api.execute(Operation.COMMENT_MUTATE) {
+            remoteDataSource.setCommentReaction(commentId, reactionType)
+        }
     }
 
-    suspend fun getCommentReactionSummaries(
+    open suspend fun getCommentReactionSummaries(
         commentIds: List<String>
-    ): Map<String, CommentReactionSummary> {
-        return remoteDataSource.getCommentReactionSummaries(commentIds)
+    ): ApiResponse<Map<String, CommentReactionSummary>> = withContext(Dispatchers.IO) {
+        api.execute(Operation.COMMENT_READ) {
+            remoteDataSource.getCommentReactionSummaries(commentIds)
+        }
     }
 
-    suspend fun getCommentReactors(
+    open suspend fun getCommentReactors(
         commentId: String,
         reactionType: String? = null,
         limit: Int = 100,
         offset: Int = 0
-    ): List<CommentReactor> {
-        return remoteDataSource.getCommentReactors(
-            commentId = commentId,
-            reactionType = reactionType,
-            limit = limit,
-            offset = offset
-        )
+    ): ApiResponse<List<CommentReactor>> = withContext(Dispatchers.IO) {
+        api.execute(Operation.COMMENT_READ) {
+            remoteDataSource.getCommentReactors(commentId, reactionType, limit, offset)
+        }
     }
 }

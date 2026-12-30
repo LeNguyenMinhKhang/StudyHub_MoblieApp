@@ -3,6 +3,7 @@ package com.doan.studyhub.admin.ui.subjects
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.doan.studyhub.common.ApiResponse
 import com.doan.studyhub.core.data.model.Subject
 import com.doan.studyhub.core.data.repository.AdminSubjectRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +17,11 @@ data class AdminSubjectUiState(
     val searchQuery: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null
-)
+) {
+    // Các môn có tên chứa từ khóa đang tìm
+    val filteredSubjects: List<Subject>
+        get() = subjects.filter { it.name.contains(searchQuery, ignoreCase = true) }
+}
 
 class AdminSubjectViewModel(
     private val repository: AdminSubjectRepository = AdminSubjectRepository()
@@ -36,21 +41,19 @@ class AdminSubjectViewModel(
                 it.copy(isLoading = true, errorMessage = null)
             }
 
-            try {
-                val subjects = repository.getAllSubjects()
+            val result = repository.getAllSubjects()
 
-                _uiState.update {
-                    it.copy(
-                        subjects = subjects,
+            _uiState.update {
+                when (result) {
+                    is ApiResponse.Success -> it.copy(
+                        subjects = result.data,
                         isLoading = false,
                         errorMessage = null
                     )
-                }
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
+
+                    is ApiResponse.Failure -> it.copy(
                         isLoading = false,
-                        errorMessage = e.message ?: "Không thể tải danh sách môn học."
+                        errorMessage = result.error.message
                     )
                 }
             }
@@ -66,20 +69,11 @@ class AdminSubjectViewModel(
 
     // Thêm môn học
     fun createSubject(name: String, description: String?) {
-        viewModelScope.launch {
-            try {
-                repository.createSubject(
-                    name = name.trim(),
-                    description = description?.trim()?.ifEmpty { null }
-                )
-                loadSubjects()
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        errorMessage = e.message ?: "Không thể thêm môn học."
-                    )
-                }
-            }
+        saveThenReload {
+            repository.createSubject(
+                name = name.trim(),
+                description = description?.trim()?.ifEmpty { null }
+            )
         }
     }
 
@@ -89,35 +83,27 @@ class AdminSubjectViewModel(
         name: String,
         description: String?
     ) {
-        viewModelScope.launch {
-            try {
-                repository.updateSubject(
-                    subjectId = subjectId,
-                    name = name.trim(),
-                    description = description?.trim()?.ifEmpty { null }
-                )
-                loadSubjects()
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        errorMessage = e.message ?: "Không thể cập nhật môn học."
-                    )
-                }
-            }
+        saveThenReload {
+            repository.updateSubject(
+                subjectId = subjectId,
+                name = name.trim(),
+                description = description?.trim()?.ifEmpty { null }
+            )
         }
     }
 
     // Bật / tắt môn học
     fun updateSubjectStatus(subjectId: String, isActive: Boolean) {
+        saveThenReload { repository.updateSubjectStatus(subjectId, isActive) }
+    }
+
+    // Lưu thay đổi rồi tải lại danh sách; nếu lỗi thì chỉ hiện thông báo
+    private fun saveThenReload(save: suspend () -> ApiResponse<Unit>) {
         viewModelScope.launch {
-            try {
-                repository.updateSubjectStatus(subjectId, isActive)
-                loadSubjects()
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        errorMessage = e.message ?: "Không thể cập nhật trạng thái môn học."
-                    )
+            when (val result = save()) {
+                is ApiResponse.Success -> loadSubjects()
+                is ApiResponse.Failure -> _uiState.update {
+                    it.copy(errorMessage = result.error.message)
                 }
             }
         }
