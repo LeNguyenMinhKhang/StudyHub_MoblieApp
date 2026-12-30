@@ -1,118 +1,141 @@
-
 package com.doan.studyhub.core.data.repository
 
+import com.doan.studyhub.common.ApiResponse
+import com.doan.studyhub.common.Operation
+import com.doan.studyhub.common.SafeApiCall
+import com.doan.studyhub.core.data.SupabaseClient
+import com.doan.studyhub.core.data.model.CreatePostRequest
 import com.doan.studyhub.core.data.model.Post
 import com.doan.studyhub.core.data.model.PostDetail
 import com.doan.studyhub.core.data.model.PostFile
-import com.doan.studyhub.core.data.remote.PostRemoteDataSource
 import com.doan.studyhub.core.data.model.PostReactionSummary
 import com.doan.studyhub.core.data.model.PostReactor
+import com.doan.studyhub.core.data.remote.PostRemoteDataSource
+import io.github.jan.supabase.auth.auth
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-class PostRepository(
-    private val remoteDataSource: PostRemoteDataSource = PostRemoteDataSource()
+open class PostRepository(
+    private val remoteDataSource: PostRemoteDataSource = PostRemoteDataSource(),
+    private val api: SafeApiCall = SafeApiCall(),
+    private val session: () -> String? = { SupabaseClient.client.auth.currentUserOrNull()?.id }
 ) {
-    suspend fun getPosts(
+    open fun currentUserId(): String? = session()
+
+    open suspend fun getPosts(
         subjectId: String? = null,
         authorId: String? = null,
         type: String? = null,
         limit: Long? = null,
         offset: Long? = null
-    ): List<PostDetail> {
-        return remoteDataSource.getPosts(subjectId, authorId, type, limit, offset)
+    ): ApiResponse<List<PostDetail>> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_READ) {
+            remoteDataSource.getPosts(subjectId, authorId, type, limit, offset)
+        }
     }
 
-    suspend fun getPostDetail(postId: String): PostDetail? {
-        return remoteDataSource.getPostDetail(postId)
+    open suspend fun getPostDetail(postId: String): ApiResponse<PostDetail?> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_READ) {
+            remoteDataSource.getPostDetail(postId)
+        }
     }
 
-    // Lấy số lượt reaction
-    suspend fun getPostReactionSummaries(
-        postIds: List<String>
-    ): Map<String, PostReactionSummary> {
-        return remoteDataSource.getPostReactionSummaries(postIds)
-    }
-
-    suspend fun setPostReaction(
+    // Thả, đổi hoặc bỏ cảm xúc, rồi đọc lại số lượt mới nhất
+    open suspend fun setPostReaction(
         postId: String,
         reactionType: String?
-    ): String? {
-        return remoteDataSource.setPostReaction(postId, reactionType)
+    ): ApiResponse<PostReactionSummary> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_MUTATE) {
+            remoteDataSource.setPostReaction(postId, reactionType)
+            remoteDataSource.getPostReactionSummaries(listOf(postId))[postId]
+                ?: PostReactionSummary(postId, 0, emptyMap(), null)
+        }
     }
 
-    suspend fun toggleLike(postId: String): Boolean =
-        remoteDataSource.toggleLike(postId)
-
-    suspend fun getPostReactors(
+    open suspend fun getPostReactors(
         postId: String,
         reactionType: String? = null,
         limit: Int = 50,
         offset: Int = 0
-    ): List<PostReactor> {
-        return remoteDataSource.getPostReactors(
-            postId = postId,
-            reactionType = reactionType,
-            limit = limit,
-            offset = offset
-        )
+    ): ApiResponse<List<PostReactor>> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_READ) {
+            remoteDataSource.getPostReactors(postId, reactionType, limit, offset)
+        }
     }
 
-    // Lưu hoặc bỏ lưu bài viết
-    suspend fun toggleSavePost(postId: String): Boolean {
-        return remoteDataSource.toggleSavePost(postId)
+    // Lưu hoặc bỏ lưu bài viết, trả về trạng thái mới
+    open suspend fun toggleSavePost(postId: String): ApiResponse<Boolean> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_MUTATE) {
+            remoteDataSource.toggleSavePost(postId)
+        }
     }
 
     // Lấy danh sách bài viết đã lưu
-    suspend fun getSavedPosts(
+    open suspend fun getSavedPosts(
         limit: Long? = null,
         offset: Long? = null
-    ): List<PostDetail> {
-        return remoteDataSource.getSavedPosts(limit, offset)
+    ): ApiResponse<List<PostDetail>> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_READ) {
+            remoteDataSource.getSavedPosts(limit, offset)
+        }
     }
 
-    suspend fun createPost(
+    open suspend fun createPost(
         authorId: String,
         subjectId: String?,
         type: String?,
         title: String,
         content: String?,
         hashtags: List<String> = emptyList()
-    ): Post {
-        val request = com.doan.studyhub.core.data.model.CreatePostRequest(
-            authorId = authorId,
-            subjectId = subjectId,
-            type = type,
-            title = title,
-            content = content
-        )
-        return remoteDataSource.createPost(request, hashtags)
+    ): ApiResponse<Post> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_MUTATE) {
+            remoteDataSource.createPost(
+                CreatePostRequest(
+                    authorId = authorId,
+                    subjectId = subjectId,
+                    type = type,
+                    title = title,
+                    content = content
+                ),
+                hashtags
+            )
+        }
     }
 
-    suspend fun uploadPostFile(
+    open suspend fun uploadPostFile(
         postId: String,
         fileName: String,
         fileBytes: ByteArray,
         fileType: String?
-    ): PostFile {
-        return remoteDataSource.uploadPostFile(postId, fileName, fileBytes, fileType)
+    ): ApiResponse<PostFile> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_UPLOAD) {
+            remoteDataSource.uploadPostFile(postId, fileName, fileBytes, fileType)
+        }
     }
 
-    suspend fun updatePost(
+    open suspend fun updatePost(
         postId: String,
         title: String,
         content: String?,
         type: String?,
-        subjectId: String?
-    ) {
-        remoteDataSource.updatePost(postId, title, content, type, subjectId)
+        subjectId: String?,
+        hashtags: List<String> = emptyList()
+    ): ApiResponse<Unit> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_MUTATE) {
+            remoteDataSource.updatePost(postId, title, content, type, subjectId)
+            remoteDataSource.attachHashtags(postId, hashtags)
+        }
     }
 
-    suspend fun deletePost(postId: String) {
-        remoteDataSource.deletePost(postId)
+    open suspend fun deletePost(postId: String): ApiResponse<Unit> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_MUTATE) {
+            remoteDataSource.deletePost(postId)
+        }
     }
 
-    suspend fun deletePostFile(fileId: String) {
-        remoteDataSource.deletePostFile(fileId)
+    open suspend fun deletePostFile(fileId: String): ApiResponse<Unit> = withContext(Dispatchers.IO) {
+        api.execute(Operation.POST_MUTATE) {
+            remoteDataSource.deletePostFile(fileId)
+        }
     }
-
-
 }

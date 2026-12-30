@@ -9,7 +9,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 class SubjectRemoteDataSource {
 
-    private val postgrest = SupabaseClient.client.postgrest
+    private val postgrest get() = SupabaseClient.client.postgrest
 
     // Lấy danh sách môn học đang hoạt động
     suspend fun getActiveSubjects(): List<Subject> {

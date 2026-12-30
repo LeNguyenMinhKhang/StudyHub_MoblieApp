@@ -1,5 +1,7 @@
 package com.doan.studyhub.core.data.remote
 
+import com.doan.studyhub.common.DomainException
+import com.doan.studyhub.common.ErrorType
 import com.doan.studyhub.core.data.SupabaseClient
 import com.doan.studyhub.core.data.model.Comment
 import com.doan.studyhub.core.data.model.CommentReactionSummary
@@ -22,7 +24,7 @@ import kotlinx.serialization.json.putJsonArray
 
 class CommentRemoteDataSource {
 
-    private val postgrest = SupabaseClient.client.postgrest
+    private val postgrest get() = SupabaseClient.client.postgrest
 
     private val validReactionTypes = setOf(
         "like",
@@ -53,15 +55,11 @@ class CommentRemoteDataSource {
     ): Comment {
         val currentUserId = SupabaseClient.client.auth
             .currentUserOrNull()?.id
-            ?: throw IllegalStateException(
-                "Bạn cần đăng nhập để bình luận."
-            )
+            ?: throw DomainException(ErrorType.UNAUTHENTICATED)
 
         val cleanedContent = content.trim()
 
-        require(cleanedContent.isNotBlank()) {
-            "Nội dung bình luận không được để trống."
-        }
+        if (cleanedContent.isBlank()) throw DomainException(ErrorType.VALIDATION_FAILED)
 
         val request = CreateCommentRequest(
             postId = postId,
@@ -84,9 +82,7 @@ class CommentRemoteDataSource {
     ) {
         val cleanedContent = content.trim()
 
-        require(cleanedContent.isNotBlank()) {
-            "Nội dung bình luận không được để trống."
-        }
+        if (cleanedContent.isBlank()) throw DomainException(ErrorType.VALIDATION_FAILED)
 
         postgrest["comments"]
             .update(
@@ -111,15 +107,10 @@ class CommentRemoteDataSource {
         postId: String,
         commentId: String?
     ) {
-        require(
-            !commentId.isNullOrBlank() ||
-                    commentId == null
-        )
+        if (commentId != null && commentId.isBlank()) throw DomainException(ErrorType.VALIDATION_FAILED)
 
         SupabaseClient.client.auth.currentUserOrNull()
-            ?: throw IllegalStateException(
-                "Bạn cần đăng nhập để chọn câu trả lời hay nhất."
-            )
+            ?: throw DomainException(ErrorType.UNAUTHENTICATED)
 
         postgrest.rpc(
             "set_best_answer",
@@ -135,16 +126,9 @@ class CommentRemoteDataSource {
         reactionType: String?
     ): String? {
         SupabaseClient.client.auth.currentUserOrNull()
-            ?: throw IllegalStateException(
-                "Bạn cần đăng nhập để bày tỏ cảm xúc."
-            )
+            ?: throw DomainException(ErrorType.UNAUTHENTICATED)
 
-        require(
-            reactionType == null ||
-                    reactionType in validReactionTypes
-        ) {
-            "Loại cảm xúc không hợp lệ."
-        }
+        requireValidReaction(reactionType)
 
         val response = postgrest.rpc(
             function = "set_comment_reaction",
@@ -168,9 +152,7 @@ class CommentRemoteDataSource {
         if (commentIds.isEmpty()) return emptyMap()
 
         SupabaseClient.client.auth.currentUserOrNull()
-            ?: throw IllegalStateException(
-                "Bạn cần đăng nhập để xem cảm xúc."
-            )
+            ?: throw DomainException(ErrorType.UNAUTHENTICATED)
 
         val result = mutableMapOf<String, CommentReactionSummary>()
 
@@ -231,16 +213,9 @@ class CommentRemoteDataSource {
         offset: Int = 0
     ): List<CommentReactor> {
         SupabaseClient.client.auth.currentUserOrNull()
-            ?: throw IllegalStateException(
-                "Bạn cần đăng nhập để xem danh sách cảm xúc."
-            )
+            ?: throw DomainException(ErrorType.UNAUTHENTICATED)
 
-        require(
-            reactionType == null ||
-                    reactionType in validReactionTypes
-        ) {
-            "Bộ lọc cảm xúc không hợp lệ."
-        }
+        requireValidReaction(reactionType)
 
         val response = postgrest.rpc(
             function = "get_comment_reactors",
@@ -253,5 +228,11 @@ class CommentRemoteDataSource {
         )
 
         return Json.decodeFromString(response.data)
+    }
+
+    private fun requireValidReaction(reactionType: String?) {
+        if (reactionType != null && reactionType !in validReactionTypes) {
+            throw DomainException(ErrorType.VALIDATION_FAILED)
+        }
     }
 }

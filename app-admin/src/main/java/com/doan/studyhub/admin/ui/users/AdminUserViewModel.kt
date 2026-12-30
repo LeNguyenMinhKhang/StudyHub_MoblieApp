@@ -3,6 +3,7 @@ package com.doan.studyhub.admin.ui.users
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.doan.studyhub.common.ApiResponse
 import com.doan.studyhub.core.data.model.AdminUser
 import com.doan.studyhub.core.data.repository.AdminUserRepository
 import kotlinx.coroutines.Job
@@ -51,35 +52,33 @@ class AdminUserViewModel(
             isLoading.value = true
             error.value = null
 
-            try {
-                val result = repository.listUsers(
-                    search = currentSearch,
-                    role = requestRole,
-                    limit = pageSize,
-                    offset = requestOffset
-                )
+            val result = repository.listUsers(
+                search = currentSearch,
+                role = requestRole,
+                limit = pageSize,
+                offset = requestOffset
+            )
 
-                if (version != requestVersion) return@launch
+            if (version != requestVersion) return@launch
 
-                if (refresh) {
-                    users.value = result
-                } else {
-                    users.value = users.value + result
+            when (result) {
+                is ApiResponse.Success -> {
+                    val page = result.data
+
+                    if (refresh) {
+                        users.value = page
+                    } else {
+                        users.value = users.value + page
+                    }
+
+                    currentOffset = requestOffset + page.size
+                    hasMore = page.size >= pageSize
                 }
 
-                currentOffset = requestOffset + result.size
-                hasMore = result.size >= pageSize
-
-            } catch (e: Exception) {
-                if (version == requestVersion) {
-                    error.value = e.message
-                        ?: "Không thể tải danh sách người dùng."
-                }
-            } finally {
-                if (version == requestVersion) {
-                    isLoading.value = false
-                }
+                is ApiResponse.Failure -> error.value = result.error.message
             }
+
+            isLoading.value = false
         }
     }
 
@@ -108,35 +107,27 @@ class AdminUserViewModel(
 
     // Ban user thường
     fun banUser(userId: String) {
-        executeUserAction(userId) {
-            repository.banUser(userId)
-
-            users.value = users.value.map { user ->
-                if (user.id == userId) user.copy(isBanned = true)
-                else user
-            }
-
-            "Đã ban người dùng thành công."
-        }
+        changeBanStatus(
+            userId = userId,
+            isBanned = true,
+            successMessage = "Đã ban người dùng thành công."
+        ) { repository.banUser(userId) }
     }
 
     // Unban user thường
     fun unbanUser(userId: String) {
-        executeUserAction(userId) {
-            repository.unbanUser(userId)
-
-            users.value = users.value.map { user ->
-                if (user.id == userId) user.copy(isBanned = false)
-                else user
-            }
-
-            "Đã gỡ ban người dùng thành công."
-        }
+        changeBanStatus(
+            userId = userId,
+            isBanned = false,
+            successMessage = "Đã gỡ ban người dùng thành công."
+        ) { repository.unbanUser(userId) }
     }
 
-    private fun executeUserAction(
+    private fun changeBanStatus(
         userId: String,
-        action: suspend () -> String
+        isBanned: Boolean,
+        successMessage: String,
+        action: suspend () -> ApiResponse<Unit>
     ) {
         if (actionLoadingUserId.value != null) return
 
@@ -151,15 +142,19 @@ class AdminUserViewModel(
         actionError.value = null
 
         viewModelScope.launch {
-            try {
-                actionSuccess.value = action()
+            when (val result = action()) {
+                is ApiResponse.Success -> {
+                    users.value = users.value.map { user ->
+                        if (user.id == userId) user.copy(isBanned = isBanned)
+                        else user
+                    }
+                    actionSuccess.value = successMessage
+                }
 
-            } catch (e: Exception) {
-                actionError.value = e.message
-                    ?: "Thao tác người dùng thất bại."
-            } finally {
-                actionLoadingUserId.value = null
+                is ApiResponse.Failure -> actionError.value = result.error.message
             }
+
+            actionLoadingUserId.value = null
         }
     }
 

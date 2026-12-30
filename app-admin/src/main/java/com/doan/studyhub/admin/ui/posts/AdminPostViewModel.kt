@@ -2,6 +2,7 @@ package com.doan.studyhub.admin.ui.posts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.doan.studyhub.common.ApiResponse
 import com.doan.studyhub.core.data.model.AdminPost
 import com.doan.studyhub.core.data.repository.AdminPostRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,28 +60,31 @@ class AdminPostViewModel : ViewModel() {
         _error.value = null
 
         viewModelScope.launch {
-            try {
-                val result = repository.getPosts(
-                    search = currentSearch.ifBlank { null },
-                    limit = pageSize,
-                    offset = currentOffset,
-                    authorId = currentAuthorId
-                )
+            val result = repository.getPosts(
+                search = currentSearch.ifBlank { null },
+                limit = pageSize,
+                offset = currentOffset,
+                authorId = currentAuthorId
+            )
 
-                if (refresh) {
-                    _posts.value = result
-                } else {
-                    _posts.value = _posts.value + result
+            when (result) {
+                is ApiResponse.Success -> {
+                    val page = result.data
+
+                    if (refresh) {
+                        _posts.value = page
+                    } else {
+                        _posts.value = _posts.value + page
+                    }
+
+                    currentOffset += page.size
+                    hasMore = page.size == pageSize
                 }
 
-                currentOffset += result.size
-                hasMore = result.size == pageSize
-
-            } catch (e: Exception) {
-                _error.value = e.message ?: "Không thể tải danh sách bài viết."
-            } finally {
-                _isLoading.value = false
+                is ApiResponse.Failure -> _error.value = result.error.message
             }
+
+            _isLoading.value = false
         }
     }
 
@@ -106,23 +110,22 @@ class AdminPostViewModel : ViewModel() {
         _error.value = null
 
         viewModelScope.launch {
-            try {
-                val deleted = repository.deletePost(postId)
-
-                if (deleted) {
-                    _posts.value = _posts.value.filter { it.id != postId }
-                    currentOffset = _posts.value.size
-                    hasMore = true
-                } else {
-                    _error.value =
-                        "Không thể xóa bài viết hoặc bài viết không tồn tại."
+            when (val result = repository.deletePost(postId)) {
+                is ApiResponse.Success -> {
+                    if (result.data) {
+                        _posts.value = _posts.value.filter { it.id != postId }
+                        currentOffset = _posts.value.size
+                        hasMore = true
+                    } else {
+                        _error.value =
+                            "Không thể xóa bài viết hoặc bài viết không tồn tại."
+                    }
                 }
 
-            } catch (e: Exception) {
-                _error.value = e.message ?: "Đã xảy ra lỗi khi xóa bài viết."
-            } finally {
-                _isLoading.value = false
+                is ApiResponse.Failure -> _error.value = result.error.message
             }
+
+            _isLoading.value = false
         }
     }
 
@@ -132,7 +135,7 @@ class AdminPostViewModel : ViewModel() {
     }
 
     // Lấy dữ liệu chi tiết bài viết từ Supabase
-    suspend fun getPostDetail(postId: String): JsonObject? {
+    suspend fun getPostDetail(postId: String): ApiResponse<JsonObject?> {
         return repository.getPostDetail(postId)
     }
 }

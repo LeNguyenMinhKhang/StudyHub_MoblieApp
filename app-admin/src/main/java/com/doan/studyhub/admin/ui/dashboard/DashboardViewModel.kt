@@ -3,8 +3,8 @@ package com.doan.studyhub.admin.ui.dashboard
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.doan.studyhub.common.ApiResponse
 import com.doan.studyhub.core.data.repository.AdminDashboardRepository
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,15 +66,14 @@ class DashboardViewModel(
 
     private suspend fun countOrNull(
         name: String,
-        request: suspend () -> Long
+        request: suspend () -> ApiResponse<Long>
     ): Long? =
-        try {
-            request()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Không thể tải số liệu: $name", e)
-            null
+        when (val result = request()) {
+            is ApiResponse.Success -> result.data
+            is ApiResponse.Failure -> {
+                Log.w(TAG, "Không thể tải số liệu: $name (${result.error.code})")
+                null
+            }
         }
 
     private companion object {

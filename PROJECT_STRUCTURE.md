@@ -58,7 +58,7 @@ Giao diện dùng XML và ViewBinding. `MainActivity` là Activity duy nhất.
 
 ### 🛡️ `app-admin/`
 
-Mở bằng `AdminLoginActivity`. Sau khi đăng nhập, `MainActivity` hiển thị 5 tab. Giao diện dùng XML và ViewBinding, riêng màn hình môn học dùng Jetpack Compose.
+Mở bằng `AdminLoginActivity`. Sau khi đăng nhập, `MainActivity` hiển thị 5 tab. Giao diện dùng XML và ViewBinding.
 
 - `src/main/java/com/doan/studyhub/admin/ui/`:
 
@@ -68,7 +68,7 @@ Mở bằng `AdminLoginActivity`. Sau khi đăng nhập, `MainActivity` hiển t
 | `dashboard/` | Tổng quan |
 | `users/` | Tìm, khóa và mở khóa người dùng |
 | `posts/` | Xem chi tiết và xóa bài viết |
-| `subjects/` | Thêm, sửa, ẩn hoặc hiện môn học (Compose) |
+| `subjects/` | Thêm, sửa, ẩn hoặc hiện môn học |
 | `reports/` | Xem và xử lý báo cáo vi phạm |
 
 ### 💾 `backend/`

@@ -30,7 +30,7 @@ open class ProfileRepository(
         }
     }
 
-    suspend fun getPublic(id: String): ApiResponse<PublicProfile?> = withContext(Dispatchers.IO) {
+    open suspend fun getPublic(id: String): ApiResponse<PublicProfile?> = withContext(Dispatchers.IO) {
         api.execute(Operation.PROFILE_READ) {
             requireSession()
             try { UUID.fromString(id) } catch (_: IllegalArgumentException) { throw DomainException(ErrorType.VALIDATION_FAILED) }

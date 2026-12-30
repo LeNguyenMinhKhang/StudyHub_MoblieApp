@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.doan.studyhub.admin.databinding.FragmentAdminPostsBinding
+import com.doan.studyhub.common.ApiResponse
 import com.doan.studyhub.core.data.model.AdminPost
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
@@ -207,32 +208,32 @@ class PostsFragment : Fragment() {
     // Hiển thị chi tiết bài viết trong bottom sheet
     private fun showPostDetail(post: AdminPost) {
         viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                binding.progressPosts.visibility = View.VISIBLE
+            binding.progressPosts.visibility = View.VISIBLE
 
-                val detail = viewModel.getPostDetail(post.id)
+            val result = viewModel.getPostDetail(post.id)
 
-                if (detail == null) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Không tìm thấy chi tiết bài viết.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    return@launch
+            binding.progressPosts.visibility = View.GONE
+
+            when (result) {
+                is ApiResponse.Success -> {
+                    val detail = result.data
+
+                    if (detail == null) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Không tìm thấy chi tiết bài viết.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        PostDetailSheet(requireContext(), post, detail).show()
+                    }
                 }
 
-                PostDetailSheet(requireContext(), post, detail).show()
-
-            } catch (e: Exception) {
-                Toast.makeText(
+                is ApiResponse.Failure -> Toast.makeText(
                     requireContext(),
-                    "Lỗi tải chi tiết: ${e.message}",
+                    "Lỗi tải chi tiết: ${result.error.message}",
                     Toast.LENGTH_LONG
                 ).show()
-            } finally {
-                if (_binding != null) {
-                    binding.progressPosts.visibility = View.GONE
-                }
             }
         }
     }

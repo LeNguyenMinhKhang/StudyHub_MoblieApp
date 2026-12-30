@@ -6,7 +6,9 @@ import com.doan.studyhub.common.ApiResponse
 import com.doan.studyhub.core.data.local.SearchHistoryStore
 import com.doan.studyhub.core.data.model.SearchResult
 import com.doan.studyhub.core.data.model.SearchTab
+import com.doan.studyhub.core.data.repository.PostRepository
 import com.doan.studyhub.core.data.repository.SearchRepository
+import com.doan.studyhub.user.ui.post.PostActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -19,11 +21,25 @@ class SearchViewModel @JvmOverloads constructor(
     private val repository: SearchRepository = SearchRepository(),
     private val externalScope: CoroutineScope? = null,
     private val debounceMs: Long = DEBOUNCE_MS,
-    private val history: SearchHistoryStore = SearchHistoryStore()
+    private val history: SearchHistoryStore = SearchHistoryStore(),
+    posts: PostRepository = PostRepository()
 ) : ViewModel() {
     private val scope get() = externalScope ?: viewModelScope
     private val mutable = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = mutable.asStateFlow()
+
+    /** Like, save and reactor list of the posts in the results. */
+    val postActions = PostActions(externalScope ?: viewModelScope, posts) { postId, change ->
+        update(SearchTab.POSTS) { tab ->
+            tab.copy(items = tab.items.mapNotNull { item ->
+                if (item is SearchResult.PostResult && item.detail.post.id == postId) {
+                    change(item.detail)?.let(SearchResult::PostResult)
+                } else {
+                    item
+                }
+            })
+        }
+    }
 
     private var debounceJob: Job? = null
     // generation changes with the query; tokens change with every request of a tab.

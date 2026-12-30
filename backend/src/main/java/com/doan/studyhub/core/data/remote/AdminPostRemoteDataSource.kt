@@ -13,7 +13,7 @@ import kotlinx.serialization.json.put
 
 class AdminPostRemoteDataSource {
 
-    private val client = SupabaseClient.client
+    private val client get() = SupabaseClient.client
 
     private val json = Json {
         ignoreUnknownKeys = true

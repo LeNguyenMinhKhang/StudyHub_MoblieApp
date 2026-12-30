@@ -3,6 +3,7 @@ package com.doan.studyhub.admin.ui.reports
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.doan.studyhub.common.ApiResponse
 import com.doan.studyhub.core.data.model.Report
 import com.doan.studyhub.core.data.model.ReportStats
 import com.doan.studyhub.core.data.repository.ReportRepository
@@ -46,27 +47,22 @@ class AdminReportViewModel(
         _error.value = null
 
         viewModelScope.launch {
-            try {
-                val result = repository.getReports(
-                    status = status,
-                    limit = 100,
-                    offset = 0
-                )
+            val result = repository.getReports(
+                status = status,
+                limit = 100,
+                offset = 0
+            )
 
-                _reports.value = result
-
-                try {
-                    _stats.value = repository.getReportStats()
-                } catch (_: Exception) {
-                    // Không để lỗi thống kê làm mất danh sách báo cáo.
+            when (result) {
+                is ApiResponse.Success -> {
+                    _reports.value = result.data
+                    loadStats()
                 }
 
-            } catch (e: Exception) {
-                _error.value = e.message
-                    ?: "Không thể tải danh sách báo cáo."
-            } finally {
-                _isLoading.value = false
+                is ApiResponse.Failure -> _error.value = result.error.message
             }
+
+            _isLoading.value = false
         }
     }
 
@@ -89,39 +85,47 @@ class AdminReportViewModel(
         _actionError.value = null
 
         viewModelScope.launch {
-            try {
-                val resolved = repository.resolveReport(reportId)
+            when (val result = repository.resolveReport(reportId)) {
+                is ApiResponse.Success -> {
+                    if (result.data) {
+                        markResolved(reportId)
+                        loadStats()
 
-                if (!resolved) {
-                    throw IllegalStateException(
-                        "Không thể xử lý báo cáo này."
-                    )
+                        _actionSuccess.value =
+                            "Đã xử lý báo cáo thành công."
+                    } else {
+                        _actionError.value = "Không thể xử lý báo cáo này."
+                    }
                 }
 
-                _reports.value = _reports.value
-                    .map { report ->
-                        if (report.reportId == reportId) {
-                            report.copy(status = "resolved")
-                        } else {
-                            report
-                        }
-                    }
-                    .filter {
-                        _selectedStatus.value != "pending" ||
-                                it.status == "pending"
-                    }
-
-                _stats.value = repository.getReportStats()
-
-                _actionSuccess.value =
-                    "Đã xử lý báo cáo thành công."
-
-            } catch (e: Exception) {
-                _actionError.value = e.message
-                    ?: "Không thể xử lý báo cáo."
-            } finally {
-                _loadingReportId.value = null
+                is ApiResponse.Failure -> _actionError.value = result.error.message
             }
+
+            _loadingReportId.value = null
+        }
+    }
+
+    private fun markResolved(reportId: String) {
+        _reports.value = _reports.value
+            .map { report ->
+                if (report.reportId == reportId) {
+                    report.copy(status = "resolved")
+                } else {
+                    report
+                }
+            }
+            .filter {
+                _selectedStatus.value != "pending" ||
+                        it.status == "pending"
+            }
+    }
+
+    // Lỗi thống kê không làm mất danh sách báo cáo.
+    private suspend fun loadStats() {
+        val result = repository.getReportStats()
+
+        if (result is ApiResponse.Success) {
+            _stats.value = result.data
         }
     }
 

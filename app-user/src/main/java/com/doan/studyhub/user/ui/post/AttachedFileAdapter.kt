@@ -15,7 +15,14 @@ data class SelectedFile(
     val type: String? = null,
     val remoteUrl: String? = null,
     val remoteFileId: String? = null
-)
+) {
+    val isImage: Boolean
+        get() = type?.startsWith("image/") == true ||
+                name.endsWith(".png", true) ||
+                name.endsWith(".jpg", true) ||
+                name.endsWith(".jpeg", true) ||
+                name.endsWith(".webp", true)
+}
 
 class AttachedFileAdapter(
     private val onRemoveClick: (SelectedFile) -> Unit

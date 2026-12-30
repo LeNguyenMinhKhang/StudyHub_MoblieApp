@@ -6,30 +6,23 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.launch
 import com.doan.studyhub.core.data.local.AvatarMode
 import com.doan.studyhub.core.data.local.AvatarSelection
 import com.doan.studyhub.core.data.model.PostDetail
 import com.doan.studyhub.core.data.model.Profile
-import com.doan.studyhub.core.data.repository.AuthRepository
 import com.doan.studyhub.user.R
 import com.doan.studyhub.user.databinding.ItemPostBinding
 import com.doan.studyhub.user.ui.common.TimeText
 import com.doan.studyhub.user.ui.profile.AvatarImageLoader
-import androidx.appcompat.app.AlertDialog
-import com.doan.studyhub.core.data.model.PostReactionSummary
-import com.doan.studyhub.core.data.repository.PostRepository
 
 class PostAdapter(
     private val fragment: Fragment,
-    var currentUserId: String? = null,
-    var currentUserProfile: Profile? = null,
     private val onPostClick: (PostDetail) -> Unit,
     private val onSubjectClick: (String) -> Unit,
     private val onEditClick: (PostDetail) -> Unit,
@@ -37,61 +30,35 @@ class PostAdapter(
     private val onAuthorClick: ((String) -> Unit)? = null,
     private val onReportClick: ((PostDetail) -> Unit)? = null,
 
-    // Callback xử lý Like từ Fragment
-    private val onLikeClick: ((
-        PostDetail,
-        (Result<Boolean>) -> Unit
-    ) -> Unit)? = null,
+    // Callback khi chọn một cảm xúc
+    private val onReactionClick: (postId: String, reactionType: String) -> Unit,
 
-    // Callback xử lý Bookmark từ Fragment
-    private val onBookmarkClick: ((
-        PostDetail,
-        (Result<Boolean>) -> Unit
-    ) -> Unit)? = null,
+    // Callback khi muốn xem ai đã thả cảm xúc (null là tất cả cảm xúc)
+    private val onReactorsClick: (postId: String, reactionType: String?) -> Unit,
+
+    // Callback khi lưu hoặc bỏ lưu bài viết
+    private val onBookmarkClick: (PostDetail) -> Unit,
 
     // Callback khi click vào Hashtag chip
     private val onHashtagClick: ((String) -> Unit)? = null
 
-) : RecyclerView.Adapter<PostAdapter.ViewHolder>() {
+) : ListAdapter<PostDetail, PostAdapter.ViewHolder>(DiffCallback) {
 
-    private val posts = mutableListOf<PostDetail>()
+    private var currentUserId: String? = null
+    private var currentUserProfile: Profile? = null
 
-    // Những bài viết đang gửi yêu cầu Like/Unlike
-    private val pendingLikePostIds = mutableSetOf<String>()
+    // Những bài viết đang gửi cảm xúc lên máy chủ
+    private var reactingPostIds: Set<String> = emptySet()
 
-    // Những bài viết đang gửi yêu cầu Bookmark
-    private val pendingBookmarkPostIds = mutableSetOf<String>()
-
-
-    fun submitList(newList: List<PostDetail>) {
-        posts.clear()
-        posts.addAll(newList)
-        notifyDataSetChanged()
+    init {
+        // Có bài viết rồi mới khôi phục vị trí cuộn cũ
+        stateRestorationPolicy = StateRestorationPolicy.PREVENT_WHEN_EMPTY
     }
 
-    fun addPosts(newItems: List<PostDetail>) {
-        if (newItems.isEmpty()) return
+    fun updateCurrentUser(userId: String?, profile: Profile?) {
+        if (userId == currentUserId && (profile == null || profile == currentUserProfile)) return
 
-        val startPos = posts.size
-        posts.addAll(newItems)
-        notifyItemRangeInserted(startPos, newItems.size)
-    }
-
-    fun removePost(postId: String) {
-        val index = posts.indexOfFirst { it.post.id == postId }
-
-        if (index != -1) {
-            posts.removeAt(index)
-            pendingLikePostIds.remove(postId)
-            notifyItemRemoved(index)
-        }
-    }
-
-    fun updateCurrentUserId(
-        newUserId: String?,
-        profile: Profile? = null
-    ) {
-        currentUserId = newUserId
+        currentUserId = userId
 
         if (profile != null) {
             currentUserProfile = profile
@@ -100,46 +67,14 @@ class PostAdapter(
         notifyDataSetChanged()
     }
 
-    // Cập nhật trạng thái Like sau khi Supabase trả kết quả
-    private fun updatePostReaction(
-        postId: String,
-        summary: PostReactionSummary
-    ) {
-        val index = posts.indexOfFirst {
-            it.post.id == postId
+    // Khóa hoặc mở lại nút cảm xúc của những bài vừa đổi trạng thái
+    fun updateReacting(postIds: Set<String>) {
+        val changedIds = (reactingPostIds - postIds) + (postIds - reactingPostIds)
+        reactingPostIds = postIds
+
+        currentList.forEachIndexed { index, item ->
+            if (item.post.id in changedIds) notifyItemChanged(index)
         }
-
-        if (index == -1) return
-
-        val oldPost = posts[index]
-
-        posts[index] = oldPost.copy(
-            likeCount = summary.totalCount,
-            isLikedByCurrentUser = summary.currentUserReaction == "like",
-            reactionCounts = summary.countsByType,
-            currentUserReaction = summary.currentUserReaction
-        )
-
-        notifyItemChanged(index)
-    }
-
-    // Cập nhật trạng thái Bookmark sau khi Supabase trả kết quả
-    fun updatePostBookmark(
-        postId: String,
-        isSaved: Boolean
-    ) {
-        val index = posts.indexOfFirst {
-            it.post.id == postId
-        }
-
-        if (index == -1) return
-
-        val oldPost = posts[index]
-        posts[index] = oldPost.copy(
-            isSavedByCurrentUser = isSaved
-        )
-
-        notifyItemChanged(index)
     }
 
     override fun onCreateViewHolder(
@@ -159,10 +94,8 @@ class PostAdapter(
         holder: ViewHolder,
         position: Int
     ) {
-        holder.bind(posts[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = posts.size
 
     inner class ViewHolder(
         private val binding: ItemPostBinding
@@ -388,8 +321,6 @@ class PostAdapter(
 
             // Owner options
             val activeUserId = currentUserId
-                ?.takeIf { it.isNotBlank() }
-                ?: AuthRepository().getCurrentUserIdSync()
 
             val isOwner = !activeUserId.isNullOrBlank() &&
                     !post.authorId.isNullOrBlank() &&
@@ -415,11 +346,11 @@ class PostAdapter(
             updateReactionUi(item.currentUserReaction)
 
             binding.btnPostLike.isEnabled =
-                postId.isNotBlank() && !pendingLikePostIds.contains(postId)
+                postId.isNotBlank() && postId !in reactingPostIds
 
             binding.btnPostLike.setOnClickListener {
                 if (postId.isNotBlank()) {
-                    performPostReaction(postId, "like")
+                    onReactionClick(postId, "like")
                 }
             }
 
@@ -472,50 +403,7 @@ class PostAdapter(
             updateBookmarkUi(isSaved)
 
             binding.btnPostBookmark.setOnClickListener {
-                if (postId.isBlank()) return@setOnClickListener
-                if (pendingBookmarkPostIds.contains(postId)) return@setOnClickListener
-
-                val bookmarkCallback = onBookmarkClick
-                if (bookmarkCallback == null) {
-                    pendingBookmarkPostIds.add(postId)
-                    val targetSaved = !item.isSavedByCurrentUser
-                    updateBookmarkUi(targetSaved)
-
-                    fragment.lifecycleScope.launch {
-                        try {
-                            val result = com.doan.studyhub.core.data.repository.PostRepository().toggleSavePost(postId)
-                            updatePostBookmark(postId, result)
-                        } catch (e: Exception) {
-                            updateBookmarkUi(item.isSavedByCurrentUser)
-                            Toast.makeText(
-                                fragment.requireContext(),
-                                e.message ?: "Không thể lưu bài viết.",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        } finally {
-                            pendingBookmarkPostIds.remove(postId)
-                        }
-                    }
-                    return@setOnClickListener
-                }
-
-                pendingBookmarkPostIds.add(postId)
-                val targetSaved = !item.isSavedByCurrentUser
-                updateBookmarkUi(targetSaved)
-
-                bookmarkCallback(item) { result ->
-                    pendingBookmarkPostIds.remove(postId)
-                    result.onSuccess { newSaved ->
-                        updatePostBookmark(postId, newSaved)
-                    }.onFailure { error ->
-                        updateBookmarkUi(item.isSavedByCurrentUser)
-                        Toast.makeText(
-                            fragment.requireContext(),
-                            error.message ?: "Không thể thực hiện lưu bài viết.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
+                onBookmarkClick(item)
             }
 
             // Share
@@ -525,65 +413,6 @@ class PostAdapter(
 
             itemView.setOnClickListener {
                 onPostClick(item)
-            }
-        }
-
-        private fun performPostReaction(
-            postId: String,
-            reactionType: String
-        ) {
-            if (pendingLikePostIds.contains(postId)) return
-
-            val context = fragment.context ?: return
-
-            pendingLikePostIds.add(postId)
-            binding.btnPostLike.isEnabled = false
-
-            fragment.lifecycleScope.launch {
-                try {
-                    val repository = PostRepository()
-
-                    repository.setPostReaction(
-                        postId = postId,
-                        reactionType = reactionType
-                    )
-
-                    val summary = repository.getPostReactionSummaries(
-                        listOf(postId)
-                    )[postId] ?: PostReactionSummary(
-                        postId = postId,
-                        totalCount = 0,
-                        countsByType = mapOf(
-                            "like" to 0,
-                            "love" to 0,
-                            "haha" to 0,
-                            "sad" to 0,
-                            "angry" to 0
-                        ),
-                        currentUserReaction = null
-                    )
-
-                    updatePostReaction(postId, summary)
-
-                } catch (e: Exception) {
-                    if (fragment.isAdded) {
-                        Toast.makeText(
-                            fragment.requireContext(),
-                            e.message ?: "Không thể cập nhật cảm xúc. Vui lòng thử lại.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                } finally {
-                    pendingLikePostIds.remove(postId)
-
-                    val index = posts.indexOfFirst {
-                        it.post.id == postId
-                    }
-
-                    if (index != -1) {
-                        notifyItemChanged(index)
-                    }
-                }
             }
         }
 
@@ -609,7 +438,7 @@ class PostAdapter(
                     else -> return@setOnMenuItemClickListener false
                 }
 
-                performPostReaction(postId, reactionType)
+                onReactionClick(postId, reactionType)
                 true
             }
 
@@ -678,79 +507,13 @@ class PostAdapter(
                     else -> return@setOnMenuItemClickListener false
                 }
 
-                loadPostReactors(postId, reactionType)
+                onReactorsClick(postId, reactionType)
                 true
             }
 
             popup.show()
         }
 
-        private fun loadPostReactors(
-            postId: String,
-            reactionType: String?
-        ) {
-            fragment.lifecycleScope.launch {
-                try {
-                    val reactors = PostRepository().getPostReactors(
-                        postId = postId,
-                        reactionType = reactionType,
-                        limit = 100,
-                        offset = 0
-                    )
-
-                    val context = fragment.context ?: return@launch
-
-                    val title = when (reactionType) {
-                        "like" -> "Người đã Thích"
-                        "love" -> "Người đã Yêu thích"
-                        "haha" -> "Người đã Haha"
-                        "sad" -> "Người đã Buồn"
-                        "angry" -> "Người đã Phẫn nộ"
-                        else -> "Tất cả cảm xúc"
-                    }
-
-                    if (reactors.isEmpty()) {
-                        Toast.makeText(
-                            context,
-                            "Chưa có người dùng nào.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        return@launch
-                    }
-
-                    val rows = reactors.map { reactor ->
-                        val emoji = when (reactor.reactionType) {
-                            "like" -> "👍"
-                            "love" -> "❤️"
-                            "haha" -> "😂"
-                            "sad" -> "😢"
-                            "angry" -> "😡"
-                            else -> "👍"
-                        }
-
-                        val name = reactor.displayName
-                            .ifBlank { reactor.username }
-
-                        "$emoji  $name  (@${reactor.username})"
-                    }.toTypedArray()
-
-                    AlertDialog.Builder(context)
-                        .setTitle(title)
-                        .setItems(rows, null)
-                        .setPositiveButton("Đóng", null)
-                        .show()
-
-                } catch (e: Exception) {
-                    val context = fragment.context ?: return@launch
-
-                    Toast.makeText(
-                        context,
-                        e.message ?: "Không thể tải danh sách cảm xúc.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-        }
         private fun updateBookmarkUi(isSaved: Boolean) {
             val context = fragment.requireContext()
             if (isSaved) {
@@ -886,5 +649,13 @@ class PostAdapter(
 
             popup.show()
         }
+    }
+
+    private object DiffCallback : DiffUtil.ItemCallback<PostDetail>() {
+        override fun areItemsTheSame(oldItem: PostDetail, newItem: PostDetail) =
+            oldItem.post.id == newItem.post.id
+
+        override fun areContentsTheSame(oldItem: PostDetail, newItem: PostDetail) =
+            oldItem == newItem
     }
 }

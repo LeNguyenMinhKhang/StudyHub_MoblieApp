@@ -7,7 +7,7 @@ import io.github.jan.supabase.postgrest.query.Count
 
 class AdminDashboardRemoteDataSource {
 
-    private val postgrest = SupabaseClient.client.postgrest
+    private val postgrest get() = SupabaseClient.client.postgrest
 
     // Tổng số tài khoản (bao gồm cả Admin)
     suspend fun countUsers(): Long = countRows("profiles")

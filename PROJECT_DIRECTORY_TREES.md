@@ -43,7 +43,7 @@ StudyHub/
 
 | Tệp | Ghi chú |
 | :--- | :--- |
-| `gradle/libs.versions.toml` | Kotlin 2.2.10, AGP 9.3.0, Compose BOM 2026.02.01, supabase-kt 3.1.4, Ktor 3.1.1, LiveKit 2.30.0 |
+| `gradle/libs.versions.toml` | Kotlin 2.2.10, AGP 9.3.0, supabase-kt 3.1.4, Ktor 3.1.1, LiveKit 2.30.0 |
 | `local.properties` | `SUPABASE_URL`, `SUPABASE_ANON_KEY`; module `backend` đọc và đưa vào `BuildConfig` |
 
 ---
@@ -109,10 +109,11 @@ app-user/
     │   │   └── ui/
     │   │       ├── auth/                 # SignIn, SignUp, ForgotPassword, AuthViewModel, AuthUiState
     │   │       ├── home/                 # Home: thanh đầu trang, ngăn kéo, containerMain
-    │   │       ├── feed/                 # Feed
+    │   │       ├── feed/                 # Feed, FeedViewModel
     │   │       ├── post/                 # PostCreateFragment, PostDetailFragment, Post (bài đã lưu),
-    │   │       │                         # PostAdapter, CommentAdapter, PostShare, adapter tệp đính kèm
-    │   │       ├── subject/              # Subject, SubjectDetailFragment, SubjectAdapter
+    │   │       │                         # các ViewModel, PostActions (thao tác dùng chung), PostAdapter,
+    │   │       │                         # CommentAdapter, PostShare, adapter tệp đính kèm
+    │   │       ├── subject/              # Subject, SubjectDetailFragment, SubjectAdapter và các ViewModel
     │   │       ├── search/               # SearchFragment, SearchViewModel, SearchUiState, SearchAdapters
     │   │       ├── friend/               # Friend, FriendViewModel, FriendshipViewModel, FriendshipAdapter
     │   │       ├── chat/                 # Chat (danh sách), DirectChatFragment, ConversationChatFragment (khung chung),
@@ -122,10 +123,11 @@ app-user/
     │   │       │   └── document/         # DocumentFragments, DocumentViewModels, PdfPageView, PdfPageRenderer,
     │   │       │                         # AnnotationPainter, PageTransform, DocumentExporter, FlatPdfWriter
     │   │       ├── notification/         # Notification, NotificationViewModel, NotificationAdapter
-    │   │       ├── profile/              # ProfileFragment, EditProfileFragment, ProfileLookupDialogFragment, AvatarImageLoader
+    │   │       ├── profile/              # ProfileFragment, EditProfileFragment, ProfileLookupDialogFragment,
+    │   │       │                         # AvatarImageLoader và các ViewModel
     │   │       ├── settings/             # Settings, ChangePasswordFragment và các ViewModel
     │   │       ├── block/                # BlockedUsersFragment, BlockViewModel, BlockedUsersAdapter
-    │   │       └── report/               # ReportDialogHelper
+    │   │       └── report/               # ReportDialogFragment, ReportViewModel
     │   └── res/
     │       ├── drawable/                 # Icon, nền và logo (logo1, logo2, logo3)
     │       ├── layout/                   # 49 layout: màn hình, item, dialog, bottom sheet
@@ -155,13 +157,13 @@ app-admin/
     │   ├── MainActivity.kt               # 5 tab: Tổng quan, Người dùng, Bài viết, Môn học, Báo cáo
     │   └── ui/
     │       ├── auth/                     # AdminLoginActivity, AdminRegisterActivity, AdminAuthViewModel
-    │       ├── dashboard/                # DashboardFragment
+    │       ├── dashboard/                # DashboardFragment, DashboardViewModel
     │       ├── users/                    # UsersFragment, AdminUserViewModel, AdminUserAdapter
     │       ├── posts/                    # PostsFragment, AdminPostViewModel, AdminPostAdapter
-    │       ├── subjects/                 # SubjectsFragment, AdminSubjectScreen (Compose), dialog thêm và sửa
+    │       ├── subjects/                 # SubjectsFragment, AdminSubjectViewModel, AdminSubjectAdapter
     │       └── reports/                  # ReportsFragment, AdminReportViewModel, AdminReportAdapter
     └── res/
-        ├── layout/                       # 14 layout
+        ├── layout/                       # 19 layout
         ├── menu/admin_bottom_nav.xml     # Thanh điều hướng dưới
         ├── drawable/, color/, mipmap/
         └── values/                       # colors, themes

@@ -85,15 +85,6 @@ class AuthRepository(
         }
     }
 
-    suspend fun getCurrentUserId(): String? =
-        withContext(Dispatchers.IO) {
-            SupabaseClient.client.auth.currentUserOrNull()?.id
-        }
-
-    fun getCurrentUserIdSync(): String? {
-        return SupabaseClient.client.auth.currentUserOrNull()?.id
-    }
-
     suspend fun checkCurrentSession(): ApiResponse<SessionOutcome> =
         withContext(Dispatchers.IO) {
             api.execute(Operation.AUTH_SESSION) {
