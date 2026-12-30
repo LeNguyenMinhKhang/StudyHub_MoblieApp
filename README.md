@@ -193,8 +193,8 @@ Khi ứng dụng chạy nền, tin nhắn mới hiện thành thông báo hệ t
 * **10.4 Bài mới trong môn học (`P3`):** Khi môn đang theo dõi có bài viết hoặc tài liệu mới.
 
 ### 11. Cài đặt
-* **11.1 Giao diện (`P2`):** Chế độ Sáng / Tối, *đang hoàn thiện*.
-* **11.2 Tài khoản (`P2`):** Đổi mật khẩu; bật tắt thông báo kết bạn, lượt thích, bình luận.
+* **11.1 Thông báo (`P2`):** Bật tắt thông báo kết bạn, lượt thích, bình luận.
+* **11.2 Tài khoản (`P2`):** Đổi mật khẩu.
 * **11.3 Quyền riêng tư (`P3`):** Xem và quản lý danh sách người dùng đã chặn; phạm vi xem được chọn theo từng bài viết.
 
 ### 12. Quản trị (ứng dụng `app-admin`)
