@@ -60,10 +60,7 @@ class AdminReportAdapter(
 
             tvReportReporter.text = "Người báo cáo: $reporterName"
 
-            tvReportTarget.text =
-                report.targetPreview
-                    ?.takeIf { it.isNotBlank() }
-                    ?: "Không có nội dung xem trước"
+            tvReportTarget.text = previewText(report)
 
             tvReportReason.text = report.reason
 
@@ -117,6 +114,12 @@ class AdminReportAdapter(
     override fun getItemCount(): Int = reports.size
 
     companion object {
+        fun previewText(report: Report): String = when {
+            !report.targetExists -> "Nội dung này đã bị xóa"
+            report.targetPreview.isNullOrBlank() -> "Không có nội dung xem trước"
+            else -> report.targetPreview.orEmpty()
+        }
+
         /** Vàng khi chờ xử lý, xanh khi đã xử lý. */
         fun styleStatus(view: TextView, isPending: Boolean) {
             val context = view.context
