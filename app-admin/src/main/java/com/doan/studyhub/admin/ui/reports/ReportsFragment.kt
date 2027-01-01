@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -225,28 +226,74 @@ class ReportsFragment : Fragment() {
             AdminReportAdapter.styleStatus(tvReportDetailStatus, isPending)
             tvReportDetailReporter.text = reporter
             tvReportDetailTargetOwner.text = targetOwner
-            tvReportDetailTarget.text = report.targetPreview ?: "Không có nội dung xem trước"
+            tvReportDetailTarget.text = AdminReportAdapter.previewText(report)
             tvReportDetailReason.text = report.reason
             tvReportDetailDate.text = AdminDisplay.dateTime(report.createdAt)
         }
 
         val dialog = BottomSheetDialog(requireContext())
         detail.btnReportDetailClose.setOnClickListener { dialog.dismiss() }
+        setupDetailActions(detail, report, closeSheet = dialog::dismiss)
         dialog.setContentView(detail.root)
         dialog.behavior.skipCollapsed = true
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.show()
     }
 
-    private fun showResolveConfirmation(report: Report) {
+    // Báo cáo chờ xử lý: có vi phạm thì xóa nội dung, không vi phạm thì bấm Đã xử lý để giữ nguyên.
+    private fun setupDetailActions(
+        detail: DialogAdminReportDetailBinding,
+        report: Report,
+        closeSheet: () -> Unit
+    ) = with(detail) {
+        layoutReportActions.isVisible = report.status == "pending"
+
+        tvReportActionHint.text = when {
+            !report.targetExists -> "Nội dung này đã bị xóa, bạn chỉ cần đánh dấu đã xử lý."
+            report.canDeleteContent -> "Có vi phạm thì xóa. Không vi phạm thì bấm Đã xử lý, nội dung được giữ nguyên."
+            else -> "Có vi phạm thì khóa tài khoản ở tab Người dùng. Không vi phạm thì bấm Đã xử lý."
+        }
+
+        btnDeleteReportedContent.isVisible = report.canDeleteContent
+        btnDeleteReportedContent.text =
+            if (report.targetType == "post") "Xóa bài viết" else "Xóa bình luận"
+        btnDeleteReportedContent.setOnClickListener { showDeleteConfirmation(report, closeSheet) }
+
+        btnReportDetailResolve.setOnClickListener { showResolveConfirmation(report, closeSheet) }
+    }
+
+    private fun showDeleteConfirmation(report: Report, onConfirmed: () -> Unit) {
+        val isPost = report.targetType == "post"
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(if (isPost) "Xóa bài viết" else "Xóa bình luận")
+            .setMessage(
+                if (isPost) {
+                    "Bài viết này cùng bình luận và cảm xúc của nó sẽ bị xóa hẳn, không khôi phục được."
+                } else {
+                    "Bình luận này và các câu trả lời của nó sẽ bị xóa hẳn, không khôi phục được."
+                }
+            )
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Xóa") { _, _ ->
+                viewModel.deleteContent(report)
+                onConfirmed()
+            }
+            .show()
+    }
+
+    private fun showResolveConfirmation(report: Report, onConfirmed: () -> Unit = {}) {
+        val keepText = if (report.canDeleteContent) "Nội dung bị báo cáo được giữ nguyên.\n\n" else ""
+
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Xử lý báo cáo")
             .setMessage(
-                "Bạn có chắc chắn muốn đánh dấu báo cáo này là đã xử lý không?"
+                keepText + "Bạn có chắc chắn muốn đánh dấu báo cáo này là đã xử lý không?"
             )
             .setNegativeButton("Hủy", null)
             .setPositiveButton("Xác nhận") { _, _ ->
                 viewModel.resolveReport(report.reportId)
+                onConfirmed()
             }
             .show()
     }

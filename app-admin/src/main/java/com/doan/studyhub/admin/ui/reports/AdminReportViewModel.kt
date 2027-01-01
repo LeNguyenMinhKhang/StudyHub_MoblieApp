@@ -4,15 +4,20 @@ package com.doan.studyhub.admin.ui.reports
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.doan.studyhub.common.ApiResponse
+import com.doan.studyhub.common.ErrorType
 import com.doan.studyhub.core.data.model.Report
 import com.doan.studyhub.core.data.model.ReportStats
+import com.doan.studyhub.core.data.repository.AdminPostRepository
+import com.doan.studyhub.core.data.repository.CommentRepository
 import com.doan.studyhub.core.data.repository.ReportRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class AdminReportViewModel(
-    private val repository: ReportRepository = ReportRepository()
+    private val repository: ReportRepository = ReportRepository(),
+    private val posts: AdminPostRepository = AdminPostRepository(),
+    private val comments: CommentRepository = CommentRepository()
 ) : ViewModel() {
 
     private val _reports = MutableStateFlow<List<Report>>(emptyList())
@@ -105,6 +110,41 @@ class AdminReportViewModel(
         }
     }
 
+    // Xóa bài viết hoặc bình luận vi phạm, các báo cáo về nội dung đó coi như xử lý xong
+    fun deleteContent(report: Report) {
+        if (_loadingReportId.value != null || !report.canDeleteContent) return
+
+        _loadingReportId.value = report.reportId
+        _actionSuccess.value = null
+        _actionError.value = null
+
+        viewModelScope.launch {
+            val isPost = report.targetType == "post"
+            val result =
+                if (isPost) posts.deletePost(report.targetId)
+                else comments.deleteComment(report.targetId)
+
+            if (result is ApiResponse.Failure && result.error.type != ErrorType.CONTENT_UNAVAILABLE) {
+                _actionError.value = result.error.message
+            } else {
+                // Máy chủ thường tự xóa báo cáo theo nội dung. Báo cáo nào còn lại thì đánh dấu đã xử lý.
+                _reports.value
+                    .filter {
+                        it.status == "pending" &&
+                                it.targetType == report.targetType &&
+                                it.targetId == report.targetId
+                    }
+                    .forEach { repository.resolveReport(it.reportId) }
+
+                _actionSuccess.value =
+                    if (isPost) "Đã xóa bài viết vi phạm." else "Đã xóa bình luận vi phạm."
+                refresh()
+            }
+
+            _loadingReportId.value = null
+        }
+    }
+
     private fun markResolved(reportId: String) {
         _reports.value = _reports.value
             .map { report ->
@@ -134,3 +174,11 @@ class AdminReportViewModel(
         _actionError.value = null
     }
 }
+
+/** Nội dung hoặc tài khoản bị báo cáo vẫn còn trên hệ thống. */
+val Report.targetExists: Boolean
+    get() = targetOwnerId != null
+
+/** Chỉ xóa được bài viết và bình luận; tài khoản thì khóa ở tab Người dùng. */
+val Report.canDeleteContent: Boolean
+    get() = targetExists && targetType in listOf("post", "comment")

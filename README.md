@@ -201,7 +201,7 @@ Khi ứng dụng chạy nền, tin nhắn mới hiện thành thông báo hệ t
 * **12.1 Phân quyền (`P2`):** Chỉ tài khoản có `profiles.role = 'admin'` vào được; quyền được kiểm tra lại trong các hàm RPC quản trị.
 * **12.2 Quản lý người dùng (`P2`):** Tìm theo tên, email, username; khóa và mở khóa tài khoản người dùng.
 * **12.3 Quản lý môn học, bài viết (`P2`):** Thêm, sửa, ẩn hoặc hiện môn học; xem chi tiết và xóa bài viết.
-* **12.4 Xử lý báo cáo (`P3`):** Xem danh sách, chi tiết, lý do; đánh dấu đã xử lý.
+* **12.4 Xử lý báo cáo (`P3`):** Xem danh sách, chi tiết, lý do; xóa bài viết hoặc bình luận vi phạm; không vi phạm thì đánh dấu đã xử lý.
 * **12.5 Tổng quan (`P3`):** Số người dùng, bài viết, môn học và báo cáo đang chờ xử lý.
 
 ---

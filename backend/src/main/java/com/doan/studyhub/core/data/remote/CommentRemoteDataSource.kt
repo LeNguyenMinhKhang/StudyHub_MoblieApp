@@ -95,12 +95,30 @@ class CommentRemoteDataSource {
     }
 
     suspend fun deleteComment(commentId: String) {
-        postgrest["comments"]
+        val deleted = postgrest["comments"]
             .delete {
+                select()
                 filter {
                     eq("id", commentId)
                 }
             }
+            .decodeList<Comment>()
+
+        if (deleted.isNotEmpty()) return
+
+        // Không có quyền thì máy chủ không báo lỗi, chỉ không xóa dòng nào.
+        val stillExists = postgrest["comments"]
+            .select {
+                filter {
+                    eq("id", commentId)
+                }
+            }
+            .decodeList<Comment>()
+            .isNotEmpty()
+
+        throw DomainException(
+            if (stillExists) ErrorType.PERMISSION_DENIED else ErrorType.CONTENT_UNAVAILABLE
+        )
     }
 
     suspend fun markBestAnswer(
